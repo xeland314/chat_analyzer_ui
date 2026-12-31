@@ -1,9 +1,8 @@
 app-id: io.xeland314.chat_analyzer_ui
-runtime: org.freedesktop.Platform
-runtime-version: '23.08'
-sdk: org.freedesktop.Sdk
-command: chat_analyzer_ui
-
+runtime: org.gnome.Platform
+runtime-version: '48'
+sdk: org.gnome.Sdk
+command: chatanalyzer-launcher
 finish-args:
   - --share=ipc
   - --socket=fallback-x11
@@ -13,15 +12,22 @@ finish-args:
   - --filesystem=home
 
 modules:
-  - name: chat-analyzer
+  - name: chatanalyzer
     buildsystem: simple
     build-commands:
-      - mkdir -p /app/bin
-      - cp -r build/linux/x64/release/bundle/* /app/bin/
-      - mkdir -p /app/share/applications
-      - cp io.xeland314.chat_analyzer_ui.desktop /app/share/applications/
-      - mkdir -p /app/share/icons/hicolor
-      - cp -r linux/icons/* /app/share/icons/hicolor/
+      - cp -r bundle/ /app/share/chatanalyzer
+      - install -Dm755 launcher.sh /app/bin/chatanalyzer-launcher
+      - sed -i 's/^Exec=.*/Exec=chatanalyzer-launcher/' io.xeland314.chat_analyzer_ui.desktop
+      - install -Dm644 -t /app/share/applications io.xeland314.chat_analyzer_ui.desktop
+      - for size in 16 32 48 64 128 256; do install -Dm644 -t /app/share/icons/hicolor/${size}x${size}/apps icons/${size}x${size}/io.xeland314.chat_analyzer_ui.png; done
     sources:
       - type: dir
-        path: .
+        path: build/linux/x64/release/bundle
+        dest: bundle
+      - type: file
+        path: linux/launcher.sh
+      - type: file
+        path: io.xeland314.chat_analyzer_ui.desktop
+      - type: dir
+        path: linux/icons
+        dest: icons

@@ -7,6 +7,9 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// Name shown to the user in the title bar, task bar and window switcher.
+static const char kApplicationName[] = "Chat Analyzer";
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -46,12 +49,15 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "chat_analyzer_ui");
+    gtk_header_bar_set_title(header_bar, kApplicationName);
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
-  } else {
-    gtk_window_set_title(window, "chat_analyzer_ui");
   }
+  // Always set the window title: task bars and window switchers read it even
+  // when a header bar is used.
+  gtk_window_set_title(window, kApplicationName);
+  // The packages install the icon under the application ID.
+  gtk_window_set_icon_name(window, APPLICATION_ID);
 
   gtk_window_set_default_size(window, 1280, 720);
 
@@ -136,6 +142,7 @@ MyApplication* my_application_new() {
   // corresponding .desktop file. This ensures better integration by allowing
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
+  g_set_application_name(kApplicationName);
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID,

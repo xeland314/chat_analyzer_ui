@@ -1,11 +1,14 @@
 #!/bin/bash
 set -e
+umask 022 # permisos correctos dentro del paquete
 
 # Variables (Mantenemos las tuyas)
 APP_NAME="chatanalyzer" # En .deb se recomienda usar minúsculas
+DISPLAY_NAME="Chat Analyzer"
+VERSION="$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)"
 EXECUTABLE_NAME="chat_analyzer_ui"
 BUILD_DIR="build/linux/x64/release/bundle"
-DEB_ROOT="chatanalyzer_1.0.0_amd64" # Nombre de la carpeta de construcción
+DEB_ROOT="${APP_NAME}_${VERSION}_amd64" # Nombre de la carpeta de construcción
 ICONS_DIR="linux/icons"
 ICON_BASE_NAME="io.xeland314.chat_analyzer_ui"
 ICON_SOURCE_FILE="io.xeland314.chat_analyzer_ui.png"
@@ -20,14 +23,17 @@ mkdir -p "$DEB_ROOT/usr/share/applications"
 # 2️⃣ Crear el archivo CONTROL (Metadatos)
 cat >"$DEB_ROOT/DEBIAN/control" <<EOF
 Package: $APP_NAME
-Version: 1.0.0
+Version: $VERSION
 Section: utils
 Priority: optional
 Architecture: amd64
-Maintainer: Tu Nombre <tu@email.com>
-Description: Analizador de chats hecho en Flutter.
- Incluye bypass para hardware antiguo (llvmpipe).
-Depends: libgtk-3-0, libblkid1, liblzma5, zenity
+Maintainer: xeland314 <xeland314@users.noreply.github.com>
+Homepage: https://github.com/xeland314/chat_analyzer_ui
+Depends: libgtk-3-0, libblkid1, liblzma5, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-backend
+Recommends: zenity
+Description: Analizador de chats exportados de WhatsApp
+ Muestra estadísticas de participación, horarios, sentimiento y emojis.
+ Incluye un modo de compatibilidad para hardware antiguo (llvmpipe).
 EOF
 
 # 3️⃣ Copiar binarios y librerías de Flutter
@@ -53,7 +59,7 @@ else
     export MESA_GLSL_VERSION_OVERRIDE=330
     
     if command -v zenity >/dev/null; then
-        zenity --info --title="ChatAnalyzer" --text="Iniciando en modo software..." --timeout=5 &
+        zenity --info --title="$DISPLAY_NAME" --text="Iniciando en modo software..." --timeout=5 &
     fi
     
     exec "\$LIB_PATH/$EXECUTABLE_NAME" "\$@"
@@ -70,18 +76,13 @@ find "$ICONS_DIR" -type d -name '*x*' | while read SIZE_DIR; do
 done
 
 # 6️⃣ Archivo .desktop
-cat >"$DEB_ROOT/usr/share/applications/$APP_NAME.desktop" <<EOF
-[Desktop Entry]
-Name=ChatAnalyzer
-Exec=$APP_NAME
-Icon=$ICON_BASE_NAME
-Type=Application
-Categories=Utility;
-Terminal=false
-EOF
+# Se llama igual que el ID de la aplicación para que el escritorio asocie la
+# ventana abierta con su nombre e icono.
+install -m644 "$ICON_BASE_NAME.desktop" \
+  "$DEB_ROOT/usr/share/applications/$ICON_BASE_NAME.desktop"
 
 # 7️⃣ Empaquetar
 chmod 755 "$DEB_ROOT/DEBIAN"
 chmod 644 "$DEB_ROOT/DEBIAN/control"
-dpkg-deb --build "$DEB_ROOT"
+dpkg-deb --root-owner-group --build "$DEB_ROOT"
 echo "¡Hecho! Archivo $DEB_ROOT.deb creado."
