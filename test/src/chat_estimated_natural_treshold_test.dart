@@ -157,104 +157,42 @@ void main() {
       );
     });
 
-    test('Debe manejar mensajes con el mismo DateTime (gap cero)', () {
-      final messages = [
-        mockMessage('A', minutesOffset: 10),
-        mockMessage('B', minutesOffset: 10), // Gap: 0 min
-        mockMessage('C', minutesOffset: 15), // Gap: 5 min
-      ];
+    InteractionAnalyzer withGaps(List<int> gaps) {
+      var t = 0;
+      return InteractionAnalyzer([
+        mockMessage('A', minutesOffset: 0),
+        for (final g in gaps) mockMessage('B', minutesOffset: t += g),
+      ]);
+    }
 
-      final analyzer = InteractionAnalyzer(messages);
-      // Resultado: 4.5
-      expect(analyzer.estimateNaturalThreshold(percentile: 90.0), equals(4.5));
+    test('Separa las pausas cortas de las largas', () {
+      final threshold = withGaps([
+        for (var i = 0; i < 20; i++) ...[1, 2, 0, 3, 1, 500],
+      ]).estimateNaturalThreshold();
+      expect(threshold, inInclusiveRange(15, 499));
     });
 
-    // 🚨 CORRECCIÓN DE UNUSED VARIABLE: Uso de analyzer12 para el expect
-    test(
-      'Debe calcular el percentil correctamente cuando el índice es entero (sin interpolación)',
-      () {
-        // Gaps: [20, 20, ..., 20] (11 gaps).
-        final messages12 = List.generate(
-          12,
-          (i) => mockMessage('A', minutesOffset: i * 20),
-        );
-        final analyzer12 = InteractionAnalyzer(messages12);
-        // 80mo percentil (Índice 8.0) es 20.0
-        expect(
-          analyzer12.estimateNaturalThreshold(percentile: 80.0),
-          closeTo(20.0, 0.01),
-        );
-      },
-    );
+    test('No depende de cuántos mensajes haya entre pausas', () {
+      // Con el percentil 90 el segundo chat se partía en el doble de trozos.
+      for (final perConversation in [5, 50]) {
+        final analyzer = withGaps([
+          for (var i = 0; i < 10; i++) ...[
+            for (var j = 0; j < perConversation; j++) j % 4,
+            600,
+          ],
+        ]);
+        expect(analyzer.segmentConversations(), hasLength(11));
+      }
+    });
 
-    test(
-      'Debe calcular el percentil usando interpolación lineal cuando el índice es flotante',
-      () {
-        // Mensajes con gaps de [1, 5, 10, 20, 30] (5 gaps)
-        final messages5 = [
-          mockMessage('A', minutesOffset: 0),
-          mockMessage('B', minutesOffset: 1),
-          mockMessage('C', minutesOffset: 6),
-          mockMessage('D', minutesOffset: 16),
-          mockMessage('E', minutesOffset: 36),
-          mockMessage('F', minutesOffset: 66),
-        ];
-        final analyzer5 = InteractionAnalyzer(messages5);
+    test('Todas las pausas iguales: valor por defecto', () {
+      expect(withGaps([20, 20, 20]).estimateNaturalThreshold(), 60);
+      expect(withGaps([0, 0, 0]).estimateNaturalThreshold(), 60);
+    });
 
-        // 90mo percentil (Índice 3.6) = 26.0
-        expect(
-          analyzer5.estimateNaturalThreshold(percentile: 90.0),
-          closeTo(26.0, 0.01),
-        );
-      },
-    );
-
-    // 🚨 CORRECCIÓN LÓGICA DE CACHÉ
-    // 🚨 CORRECCIÓN LÓGICA FINAL DEL CACHÉ
-    test(
-      'Debe cachear el resultado después del primer cálculo y mantenerlo para llamadas posteriores (strict cache)',
-      () {
-        final messagesCorrectCache = [
-          mockMessage('A', minutesOffset: 0),
-          mockMessage('B', minutesOffset: 10), // Gap 10
-          mockMessage('C', minutesOffset: 40), // Gap 30
-        ];
-        final analyzerCorrectCache = InteractionAnalyzer(messagesCorrectCache);
-
-        // 1. PRIMER CÁLCULO (50mo percentil, por defecto). Valor: 20.0. Caché: 20.0
-        final cachedValue = analyzerCorrectCache.estimateNaturalThreshold(
-          percentile: 50.0,
-        );
-        expect(
-          cachedValue,
-          closeTo(20.0, 0.01),
-          reason: 'El primer cálculo debe ser 20.0.',
-        );
-
-        // 2. SEGUNDA LLAMADA CON ARGUMENTO DIFERENTE (90.0)
-        // Lógica real: Devuelve el valor cacheado (20.0), ignorando el nuevo percentil.
-        final cachedResultAgain = analyzerCorrectCache.estimateNaturalThreshold(
-          percentile: 90.0,
-        );
-        // 💡 Aserción corregida para esperar 20.0
-        expect(
-          cachedResultAgain,
-          closeTo(20.0, 0.01),
-          reason:
-              'El caché SÍ se usa de forma estricta. Una vez calculado (20.0), se ignora cualquier nuevo argumento.',
-        );
-
-        // 3. TERCERA LLAMADA (sin argumentos)
-        // Lógica: Usa el valor cacheado (20.0).
-        final finalCachedResult = analyzerCorrectCache
-            .estimateNaturalThreshold();
-        expect(
-          finalCachedResult,
-          closeTo(20.0, 0.01),
-          reason:
-              'El caché debe persistir y devolver el valor original (20.0).',
-        );
-      },
-    );
+    test('Se mantiene entre 15 minutos y 12 horas', () {
+      expect(withGaps([0, 1, 1, 0]).estimateNaturalThreshold(), 15);
+      expect(withGaps([5000, 90000]).estimateNaturalThreshold(), 720);
+    });
   });
 }

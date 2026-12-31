@@ -28,20 +28,20 @@ A cross-platform Flutter application to import, parse, and analyze chat logs (li
     - **Activity Heatmap:** A GitHub-style calendar heatmap visualizing message frequency throughout the year.
     - **Hourly Activity:** A bar chart showing the most active hours of the day for sending messages.
 - **Sentiment Analysis:**
-    - **Message-level Sentiment:** Each message is analyzed for positive, negative, or neutral sentiment.
+    - **Message-level Sentiment:** Positive, negative, neutral or "no signal" (no known emotional word), from a Spanish and English dictionary that handles negation, intensifiers, laughs and emojis. It does not detect irony.
     - **Sentiment Heatmap:** A calendar view showing the average sentiment for each day, colored from red (negative) to green (positive).
+- **Writing Style:** Intensity, questions, mix of positive and negative, words per message and variety of vocabulary for each participant.
 
 ### 3. Interaction & Social Network Analysis
 
-This section analyzes the dynamics of the conversation as a social network.
-
-- **Conversation Detection:**
-    - **Automatic Threshold:** The app automatically detects the natural time gap that separates one conversation from the next.
+- **Conversation Detection:** The app estimates from the chat itself the pause that separates one conversation from the next.
 - **Interaction Metrics:**
     - **Conversation Starters & Enders:** See who tends to initiate and conclude conversations.
-    - **Average Response Time:** Compare how quickly each participant typically replies.
-- **Graph-Based Network Analysis:**
-    - **PageRank:** Identifies the most "influential" participants in the conversation based on who gets replied to by other influential members.
+    - **Typical Response Time:** The median time each participant takes to reply.
+    - **Reply Rate:** How often each participant's turns get a reply.
+    - **Participation Equity:** How evenly messages, words and conversation starts are shared.
+
+The formulas are checked with the Lean 4 proofs in [`formal/`](formal/README.md), which also lists what they do not prove.
 
 ### 4. Visualizations & Export
 
@@ -57,3 +57,34 @@ This section analyzes the dynamics of the conversation as a social network.
     - **UI & Charting**: `fl_chart`, `flutter_heatmap_calendar`
     - **File Handling**: `file_picker`, `desktop_drop`, `receive_sharing_intent`
     - **Analysis**: `dart_sentiment`, `flutter_force_directed_graph`
+
+## Why there is no Rust parser anymore
+
+Earlier versions included a chat parser in Rust, called through FFI. It was removed in favour of a single parser in Dart:
+
+- **The app did not use it.** Only the benchmarks loaded it, yet its libraries added 6.6 MB to every APK.
+- **It gave wrong results.** It shifted message times by the time zone and lost the order of messages sent within the same minute.
+- **An optimized version was not worth it.** A prototype with the same algorithm as the Dart parser and binary data instead of JSON was measured before deciding, on a desktop computer with 100,000 generated messages:
+
+| Version | Read and analyze |
+| --- | --- |
+| Previous Dart parser | 6.5 s |
+| Current Dart parser | 0.94 s |
+| Optimized Rust prototype | 0.36 s |
+
+Only 33 ms of those 0.36 s were spent in Rust. The rest went into copying the text and creating the Dart objects, which is needed either way. A chat of 10,000 messages takes about 0.09 s in Dart, so the difference would hardly be noticed. In exchange, Rust would need a second implementation to keep in sync, a build for each platform, and it would not help the web version.
+
+It may be worth revisiting if the analysis becomes much heavier. The old code is in the git history, before the commit that removed `extern_libs/rust`.
+
+## Signing the Android release
+
+Release builds are signed with the keystore described in `android/key.properties`, which is not in the repository:
+
+```properties
+storeFile=/absolute/path/to/keystore.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Without that file the APK is signed with the debug key, which is only good for local tests.

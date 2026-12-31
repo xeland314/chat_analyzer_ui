@@ -35,7 +35,7 @@ class ChatMessageWidget extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             LinearProgressIndicator(
-              value: (message.sentimentScore + 5).clamp(0, 10) / 10,
+              value: ((message.sentimentScore + 1) / 2).clamp(0.0, 1.0),
               backgroundColor: Colors.white,
               color: sentimentColor(message.sentimentScore),
             ),

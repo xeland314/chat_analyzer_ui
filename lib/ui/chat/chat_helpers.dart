@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../src/analysis/message_metrics.dart';
 import '../../src/models/chat_message.dart';
 
 /// Devuelve una representación corta del nombre, número o emojis para mostrar en el chat.
@@ -170,9 +171,8 @@ Color colorForName(String name) {
 
 /// Devuelve un color que representa el sentimiento de un mensaje.
 ///
-/// - Si [score] es mayor que 0, devuelve [Colors.green] (positivo).
-/// - Si [score] es menor que 0, devuelve [Colors.red] (negativo).
-/// - Si [score] es 0, devuelve [Colors.grey] (neutral).
+/// - [Colors.green] si es positivo, [Colors.red] si es negativo.
+/// - [Colors.grey] si es neutral; ver `valenceSign`.
 ///
 /// Ejemplos:
 /// ```dart
@@ -181,9 +181,11 @@ Color colorForName(String name) {
 /// sentimentColor(0); // Colors.grey
 /// ```
 Color sentimentColor(double score) {
-  if (score > 0) return Colors.green;
-  if (score < 0) return Colors.red;
-  return Colors.grey;
+  return switch (valenceSign(score)) {
+    1 => Colors.green,
+    -1 => Colors.red,
+    _ => Colors.grey,
+  };
 }
 
 /// Agrupa una lista de mensajes por fecha (ignorando hora/min/seg).

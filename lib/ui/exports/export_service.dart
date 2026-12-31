@@ -174,7 +174,10 @@ class ExportService {
           content = '';
         } else {
           final buffer = StringBuffer();
-          buffer.writeln('author,dateTime,content,sentimentScore');
+          buffer.writeln(
+            'author,dateTime,content,sentimentScore,'
+            'hasSentimentSignal,ambivalence,intensity,isQuestion',
+          );
           for (final m in messages) {
             final author = (m['author'] ?? '').toString().replaceAll('"', '""');
             final date = (m['dateTime'] ?? '').toString();
@@ -184,7 +187,11 @@ class ExportService {
             );
             final sentiment = (m['sentimentScore'] ?? '').toString();
             // Wrap content in quotes to preserve commas/newlines
-            buffer.writeln('"$author","$date","$contentField",$sentiment');
+            buffer.writeln(
+              '"$author","$date","$contentField",$sentiment,'
+              '${m['hasSentimentSignal'] ?? ''},${m['ambivalence'] ?? ''},'
+              '${m['intensity'] ?? ''},${m['isQuestion'] ?? ''}',
+            );
           }
           content = buffer.toString();
           ext = 'csv';

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../common/emoji_rich_text.dart';
 import '../../chat/chat_avatar.dart';
 import '../../../l10n/app_localizations.dart';
 
+/// Most frequent "who replies to whom" pairs, by number of replies. Ordering by share
+/// would put someone with a single reply (100%) above everyone else.
 class TopTransitionsView extends StatefulWidget {
-  final Map<String, Map<String, double>> transitionMatrix;
+  final Map<String, Map<String, int>> replies;
 
-  const TopTransitionsView({super.key, required this.transitionMatrix});
+  const TopTransitionsView({super.key, required this.replies});
 
   @override
   State<TopTransitionsView> createState() => _TopTransitionsViewState();
@@ -14,112 +15,74 @@ class TopTransitionsView extends StatefulWidget {
 
 class _TopTransitionsViewState extends State<TopTransitionsView> {
   int _topCount = 3;
-  int _maxTransitions = 1;
-  List<MapEntry<String, MapEntry<String, double>>> _topTransitions = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _calculateMaxTransitions();
-    _updateTopTransitions();
-  }
-
-  void _calculateMaxTransitions() {
-    int count = 0;
-    widget.transitionMatrix.forEach((_, toMap) {
-      count += toMap.length;
-    });
-    setState(() {
-      _maxTransitions = count > 0 ? count : 1;
-      if (_topCount > _maxTransitions) {
-        _topCount = _maxTransitions;
-      }
-    });
-  }
-
-  void _updateTopTransitions() {
-    final transitions = <MapEntry<String, MapEntry<String, double>>>[];
-    widget.transitionMatrix.forEach((from, toMap) {
-      toMap.forEach((to, value) {
-        transitions.add(MapEntry(from, MapEntry(to, value)));
-      });
-    });
-    transitions.sort((a, b) => b.value.value.compareTo(a.value.value));
-    setState(() {
-      _topTransitions = transitions.take(_topCount).toList();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final appLocalizations = AppLocalizations.of(context)!;
+    final transitions = [
+      for (final MapEntry(key: from, value: targets) in widget.replies.entries)
+        for (final MapEntry(key: to, value: count) in targets.entries)
+          (
+            from: from,
+            to: to,
+            count: count,
+            share: count / targets.values.reduce((a, b) => a + b),
+          ),
+    ]..sort((a, b) => b.count.compareTo(a.count));
+    if (transitions.isEmpty) return const SizedBox.shrink();
+    final topCount = _topCount.clamp(1, transitions.length);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Título
-        emojiRichText(
+        Text(
           appLocalizations.top_transitions_view_title,
-          baseStyle: Theme.of(context).textTheme.titleLarge,
-          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
-
-        Card(
-          margin: const EdgeInsets.symmetric(vertical: 8.0),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: // Slider
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  appLocalizations.top_transitions_view_description(_topCount.toString(), _maxTransitions.toString()),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                Slider(
-                  value: _topCount.toDouble(),
-                  min: 1,
-                  max: _maxTransitions.toDouble(),
-                  divisions: _maxTransitions - 1,
-                  label: _topCount.toString(),
-                  onChanged: (double value) {
-                    setState(() {
-                      _topCount = value.round();
-                      _updateTopTransitions();
-                    });
-                  },
-                ),
-              ],
+        if (transitions.length > 3) ...[
+          Text(
+            appLocalizations.top_transitions_view_description(
+              transitions.length.toString(),
+              topCount.toString(),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-
-        /// Aquí la Card envuelve la lista de transiciones
+          Slider(
+            value: topCount.toDouble(),
+            min: 1,
+            max: transitions.length.toDouble(),
+            divisions: transitions.length - 1,
+            label: topCount.toString(),
+            onChanged: (value) => setState(() => _topCount = value.round()),
+          ),
+        ],
         Card(
-          margin: const EdgeInsets.symmetric(vertical: 8.0),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
-              children: _topTransitions.asMap().entries.map((entry) {
-                final index = entry.key + 1;
-                final from = entry.value.key;
-                final to = entry.value.value.key;
-                final value = entry.value.value.value;
-
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Row(
-                    children: [
-                      Text('$index. '),
-                      authorAvatar(from),
-                      const Text(' → '),
-                      authorAvatar(to),
-                      Text(' (${(value * 100).toStringAsFixed(2)}%)'),
-                    ],
+              children: [
+                for (final (i, t) in transitions.take(topCount).indexed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: Row(
+                      children: [
+                        Text('${i + 1}. '),
+                        authorAvatar(t.from),
+                        const Text(' → '),
+                        authorAvatar(t.to),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            appLocalizations.top_transitions_view_value(
+                              t.count.toString(),
+                              (t.share * 100).toStringAsFixed(0),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              }).toList(),
+              ],
             ),
           ),
         ),

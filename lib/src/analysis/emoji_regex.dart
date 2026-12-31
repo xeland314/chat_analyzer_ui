@@ -6,7 +6,18 @@ class EmojiRegex {
     unicode: true,
   );
 
+  /// Every emoji has a character from U+2000 on, except © and ®. Checking that first
+  /// avoids running the huge expression on most messages.
+  static bool _mayContainEmoji(String text) {
+    for (var i = 0; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      if (c >= 0x2000 || c == 0xA9 || c == 0xAE) return true;
+    }
+    return false;
+  }
+
   static List<String> extract(String text) {
+    if (!_mayContainEmoji(text)) return const [];
     return emoji.allMatches(text).map((m) => m.group(0)!).toList();
   }
 }

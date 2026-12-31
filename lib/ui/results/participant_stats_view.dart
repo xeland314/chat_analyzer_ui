@@ -5,6 +5,7 @@ import 'frecuency_list_view.dart';
 import 'temporal_analysis_view.dart';
 import 'sentiment_bar_chart.dart';
 import 'hourly_activity_chart.dart';
+import 'writing_style_view.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Muestra estadísticas de un participante individual del chat.
@@ -53,7 +54,11 @@ class ParticipantStatsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SentimentBarChart(sentimentData: participant.sentimentAnalysis, multimediaCount: participant.multimediaCount,),
+                SentimentBarChart(sentimentData: participant.sentimentAnalysis),
+                if (participant.style case final style?) ...[
+                  const SizedBox(height: 16),
+                  WritingStyleView(style: style),
+                ],
                 const SizedBox(height: 16),
                 FrequencyListView(title: appLocalizations.participant_stats_view_most_common_words, data: topWords),
                 const SizedBox(height: 16),

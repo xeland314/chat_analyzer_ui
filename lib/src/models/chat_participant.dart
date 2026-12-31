@@ -1,6 +1,40 @@
-import 'package:chat_analyzer_ui/src/analysis/emoji_regex.dart';
+import '../analysis/emoji_regex.dart';
+import '../analysis/message_metrics.dart';
 import '../analysis/stopwords.dart';
 import 'chat_message.dart';
+
+/// Aspects of how someone writes, independent of how much they write.
+class WritingStyle {
+  final double wordsPerMessage;
+
+  /// Share of messages that ask something, 0 to 1.
+  final double questionShare;
+
+  /// Mean expressive energy, 0 to 1.
+  final double intensity;
+
+  /// Mean mix of positive and negative load among messages with signal, 0 to 1.
+  final double ambivalence;
+
+  /// Expected different words in 50 of theirs (common words excluded), 0 to 50.
+  final double? vocabulary;
+
+  const WritingStyle({
+    required this.wordsPerMessage,
+    required this.questionShare,
+    required this.intensity,
+    required this.ambivalence,
+    required this.vocabulary,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'wordsPerMessage': wordsPerMessage,
+    'questionShare': questionShare,
+    'intensity': intensity,
+    'ambivalence': ambivalence,
+    'distinctWordsPer50': vocabulary,
+  };
+}
 
 class ChatParticipant {
   final String name;
@@ -25,17 +59,19 @@ class ChatParticipant {
     if (_messagesByDate != null) return _messagesByDate!;
 
     final groupedMessages = <DateTime, List<ChatMessage>>{};
+    // Creating local dates is slow, and consecutive messages usually share the day.
+    DateTime? day;
+    var sameDay = <ChatMessage>[];
     for (final message in messages) {
-      final date = DateTime(
-        message.dateTime.year,
-        message.dateTime.month,
-        message.dateTime.day,
-      );
-      if (groupedMessages.containsKey(date)) {
-        groupedMessages[date]!.add(message);
-      } else {
-        groupedMessages[date] = [message];
+      final time = message.dateTime;
+      if (day == null ||
+          time.day != day.day ||
+          time.month != day.month ||
+          time.year != day.year) {
+        day = DateTime(time.year, time.month, time.day);
+        sameDay = groupedMessages.putIfAbsent(day, () => []);
       }
+      sameDay.add(message);
     }
     _messagesByDate = groupedMessages;
     return groupedMessages;
@@ -60,30 +96,62 @@ class ChatParticipant {
     return counts;
   }
 
+  /// Mean valence of each day, only over messages with emotional signal. Days without
+  /// any are left out: they are unknown, not neutral.
   Map<DateTime, double> get sentimentScorePerDay {
     if (_sentimentScorePerDay != null) return _sentimentScorePerDay!;
     final dailyScores = <DateTime, double>{};
     messagesByDate.forEach((date, messagesOnDay) {
-      if (messagesOnDay.isNotEmpty) {
-        final totalScore = messagesOnDay.fold(
-          0.0,
-          (sum, msg) => sum + msg.sentimentScore,
-        );
-        dailyScores[date] = totalScore / messagesOnDay.length;
-      } else {
-        dailyScores[date] = 0.0;
-      }
+      final scores = [
+        for (final m in messagesOnDay)
+          if (m.metrics.hasSignal) m.metrics.valence,
+      ];
+      if (scores.isNotEmpty) dailyScores[date] = _mean(scores);
     });
     _sentimentScorePerDay = dailyScores;
     return dailyScores;
   }
+
+  static double _mean(Iterable<double> values) =>
+      values.isEmpty ? 0 : values.reduce((a, b) => a + b) / values.length;
+
+  static bool _isMedia(ChatMessage message) =>
+      mediaOmittedWords.contains(message.content.trim().toLowerCase());
+
+  late final Iterable<ChatMessage> _textMessages = messages
+      .where((m) => !_isMedia(m))
+      .toList();
+
+  /// Total words written, media excluded.
+  late final int wordCount = _textMessages.fold(
+    0,
+    (sum, m) => sum + MessageAnalyzer.countWords(m.content),
+  );
+
+  /// How this person writes. Everything is an average or a share, so it does not depend
+  /// on how much they write. Null without text messages.
+  late final WritingStyle? style = _textMessages.isEmpty
+      ? null
+      : WritingStyle(
+          wordsPerMessage: wordCount / _textMessages.length,
+          questionShare:
+              _textMessages.where((m) => m.metrics.isQuestion).length /
+              _textMessages.length,
+          intensity: _mean(_textMessages.map((m) => m.metrics.intensity)),
+          ambivalence: _mean(
+            _textMessages
+                .where((m) => m.metrics.hasSignal)
+                .map((m) => m.metrics.ambivalence),
+          ),
+          vocabulary: expectedDistinctWords(wordFrequency.values),
+        );
 
   int get multimediaCount {
     if (_multimediaCount != null) return _multimediaCount!;
 
     int count = 0;
     for (final message in messages) {
-      if (mediaOmittedWords.contains(message.content.trim().toLowerCase())) {
+      if (_isMedia(message)) {
         count++;
       }
     }
@@ -91,21 +159,36 @@ class ChatParticipant {
     return count;
   }
 
+  /// Text messages by sentiment. `NoSignal` counts those without any known emotional
+  /// word, which must not be read as neutral. Media is not counted.
   Map<String, int> get sentimentAnalysis {
     if (_sentimentAnalysis != null) return _sentimentAnalysis!;
 
-    final analysis = {'Positive': 0, 'Negative': 0, 'Neutral': 0};
-    for (final message in messages) {
-      if (message.sentimentScore > 0) {
-        analysis['Positive'] = analysis['Positive']! + 1;
-      } else if (message.sentimentScore < 0) {
-        analysis['Negative'] = analysis['Negative']! + 1;
-      } else {
-        analysis['Neutral'] = analysis['Neutral']! + 1;
-      }
+    final analysis = {'Positive': 0, 'Negative': 0, 'Neutral': 0, 'NoSignal': 0};
+    for (final message in _textMessages) {
+      final key = !message.metrics.hasSignal
+          ? 'NoSignal'
+          : switch (valenceSign(message.metrics.valence)) {
+              1 => 'Positive',
+              -1 => 'Negative',
+              _ => 'Neutral',
+            };
+      analysis[key] = analysis[key]! + 1;
     }
     _sentimentAnalysis = analysis;
     return analysis;
+  }
+
+  static final _blanks = RegExp(r'\s+');
+  static final _notWord = RegExp(r'[^\w\sáéíóúüñ]');
+  static final _startsWithLetter = RegExp(r'^[a-záéíóúüñ]');
+
+  /// The word in [chunk] without punctuation, or null for stopwords and non-words.
+  static String? _cleanWord(String chunk) {
+    final word = chunk.replaceAll(_notWord, '');
+    return _startsWithLetter.hasMatch(word) && !stopwords.contains(word)
+        ? word
+        : null;
   }
 
   /// Devuelve un mapa con la frecuencia de cada palabra usada por el participante.
@@ -113,30 +196,14 @@ class ChatParticipant {
     if (_wordFrequency != null) return _wordFrequency!;
 
     final frequency = <String, int>{};
-    final wordPattern = RegExp(r'^[a-záéíóúüñ]+', caseSensitive: false);
-
-    for (final message in messages) {
-      final trimmedContent = message.content.trim().toLowerCase();
-      if (mediaOmittedWords.contains(trimmedContent)) {
-        continue; // No contar palabras de mensajes multimedia
-      }
-
-      // Simple tokenization
-      final words = message.content.toLowerCase().split(RegExp(r'\s+'));
-
-      for (String word in words) {
-        // 🚨 Corrección: Limpiar la puntuación de la palabra aquí
-        word = word.replaceAll(RegExp(r'[^\w\sáéíóúüñ]'), '').trim();
-        // La expresión regular '[^\w\sáéíóúüñ]' elimina cualquier cosa que no sea:
-        // una letra (a-z, A-Z, 0-9, _) o un espacio o una tilde/ñ.
-
-        if (word.isEmpty) {
-          continue;
-        }
-
-        if (!stopwords.contains(word) && wordPattern.hasMatch(word)) {
-          frequency[word] = (frequency[word] ?? 0) + 1;
-        }
+    // Each different chunk ("¡Hola,") is cleaned only once; null if it does not count.
+    final cleaned = <String, String?>{};
+    for (final message in _textMessages) {
+      for (final chunk in message.content.toLowerCase().split(_blanks)) {
+        final word = cleaned.containsKey(chunk)
+            ? cleaned[chunk]
+            : cleaned[chunk] = _cleanWord(chunk);
+        if (word != null) frequency[word] = (frequency[word] ?? 0) + 1;
       }
     }
     _wordFrequency = frequency;
@@ -181,6 +248,7 @@ class ChatParticipant {
         'wordFrequency': wordFrequency,
         'emojiFrequency': emojiFrequency,
         'sentimentAnalysis': sentimentAnalysis,
+        'style': style?.toMap(),
         // Activity by hour: array of 24 integers, index = hour (0-23)
         'messages_by_hour': List<int>.generate(24, (i) => messageCountByHour[i] ?? 0),
         // Peak hour (0-23) where the participant sent the most messages

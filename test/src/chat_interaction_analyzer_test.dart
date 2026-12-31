@@ -17,22 +17,11 @@ void main() {
         // Act
         final analyzer = InteractionAnalyzer(unsortedMessages);
 
-        // ----------------------------------------------------------------------------------
-        // ⭐ Prueba indirecta: Verificamos que el cálculo del umbral (que depende del orden) sea correcto.
-        // Gaps esperados (en orden C, B, A):
-        // 1. (10 - 5) = 5 minutos
-        // 2. (30 - 10) = 20 minutos
-        // Gaps ordenados: [5.0, 20.0].
-        // Cálculo del 90mo percentil: 5 * (1 - 0.9) + 20 * 0.9 = 18.5
-        // ----------------------------------------------------------------------------------
-        final threshold = analyzer.estimateNaturalThreshold(percentile: 90.0);
-
-        expect(
-          threshold,
-          equals(18.5),
-          reason:
-              'El cálculo del umbral confirma que la lista de mensajes se ordenó cronológicamente (C, B, A).',
-        );
+        final messages = analyzer
+            .segmentConversations(thresholdInMinutes: 1000)
+            .single
+            .messages;
+        expect(messages.map((m) => m.author), ['Alpha', 'Beta', 'Charlie']);
       },
     );
 
