@@ -63,12 +63,12 @@ class LogViewerDialog extends StatelessWidget {
             final logs = Log.messages.join('\n');
             Clipboard.setData(ClipboardData(text: logs));
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(appLocalizations.reply_matrix_table_copied_snackbar)),
+              SnackBar(content: Text(appLocalizations.log_copied)),
             );
           },
-          child: Text(appLocalizations.reply_matrix_table_copy_button),
+          child: Text(appLocalizations.log_copy_button),
         ),
-        TextButton(onPressed: () => Log.clear(), child: Text(appLocalizations.home_action_reset)),
+        TextButton(onPressed: () => Log.clear(), child: Text(appLocalizations.log_clear_button)),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(appLocalizations.credits_modal_close_button),

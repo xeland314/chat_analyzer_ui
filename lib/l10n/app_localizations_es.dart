@@ -151,43 +151,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activity_heatmap_close_button => 'Cerrar';
 
   @override
-  String get advanced_analysis_view_title => 'Descubrimientos Ocultos';
-
-  @override
-  String get advanced_analysis_view_reply_matrix_title => 'Matriz de Respuestas';
-
-  @override
-  String get advanced_analysis_view_reply_matrix_info => 'Esta tabla muestra cuántas respuestas recibió cada participante de otros.';
-
-  @override
-  String get advanced_analysis_view_markov_chain_title => 'Flujo de Conversación';
-
-  @override
-  String get advanced_analysis_view_markov_chain_info => 'Qué tan probable es que una persona responda después de otra.';
-
-  @override
-  String get analysis_result_view_advanced_analysis_title => 'Análisis Avanzado';
-
-  @override
-  String get analysis_result_view_view_advanced_analysis_button => 'Ver Análisis Avanzado';
-
-  @override
   String get analysis_result_view_chat_analysis_report_filename => 'reporte_analisis_chat';
 
   @override
-  String get composite_affinity_view_title => 'Conexiones Fuertes';
-
-  @override
-  String get composite_affinity_view_from_to => 'Origen \\ Destino';
-
-  @override
   String get dashboard_view_title => 'Resumen del Grupo';
-
-  @override
-  String get emitter_similarity_view_title => 'Estilos de Comunicación Similares';
-
-  @override
-  String get emitter_similarity_view_participant_participant => 'Participante \\ Participante';
 
   @override
   String get frequency_list_view_no_data => 'No se encontraron datos.';
@@ -206,27 +173,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get markov_chain_view_matrix_copied_snackbar => 'Matriz copiada al portapapeles (formato CSV/TSV)';
-
-  @override
-  String get markov_chain_view_title => 'Cadena de Markov - Probabilidades de Transición';
-
-  @override
-  String get markov_chain_view_from_to => 'Origen \\ Destino';
-
-  @override
-  String get markov_chain_view_copy_matrix_button => 'Copiar Matriz de Transición';
-
-  @override
-  String get markov_chain_view_export_matrix_button => 'Exportar matriz de transición';
-
-  @override
-  String get matrix_squared_view_title => 'Influencia Indirecta Normalizada (M²)';
-
-  @override
-  String get matrix_squared_view_from_to => 'Origen \\ Destino';
-
-  @override
   String participant_stats_view_subtitle(Object messageCount, Object multimediaCount) {
     return '$messageCount mensajes, $multimediaCount archivos multimedia';
   }
@@ -236,33 +182,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get participant_stats_view_most_common_emojis => 'Emojis más Comunes';
-
-  @override
-  String get receiver_similarity_view_title => 'Roles Comunicacionales';
-
-  @override
-  String get receiver_similarity_view_participant_participant => 'Participante \\ Participante';
-
-  @override
-  String get reply_matrix_table_copied_snackbar => 'Tabla de respuestas copiada al portapapeles (formato TSV)';
-
-  @override
-  String get reply_matrix_table_replier_to => 'Respondedor \\ A';
-
-  @override
-  String get reply_matrix_table_out_degree => 'Mensajes enviados';
-
-  @override
-  String get reply_matrix_table_balance => 'Balance (enviados - recibidos)';
-
-  @override
-  String get reply_matrix_table_title => 'Quién Responde a Quién';
-
-  @override
-  String get reply_matrix_table_in_degree => 'Mensajes recibidos';
-
-  @override
-  String get reply_matrix_table_copy_button => 'Copiar Tabla de Respuestas';
 
   @override
   String get display_options_dialog_language_selector_title => 'Idioma';
@@ -396,31 +315,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get markov_simulation_view_button => '🔮 Simular conversación';
-
-  @override
-  String markov_simulation_view_length(Object length) {
-    return 'Longitud: $length mensajes';
-  }
-
-  @override
-  String get markov_simulation_view_no_simulation => 'Aún no hay simulación generada';
-
-  @override
-  String get top_brokers_cards_title => 'Top Brokers';
-
-  @override
-  String get top_brokers_cards_no_brokers_message => 'No se encontraron brokers significativos en esta conversación. Esto sugiere que la comunicación es lineal (A -> B -> C) o dispersa, sin un único \"puente\" crucial que conecte a otros pares de usuarios.';
-
-  @override
-  String top_brokers_cards_broker_score(Object score) {
-    return 'Puntuación de Broker: $score';
-  }
-
-  @override
-  String get top_brokers_cards_broker_description => 'Este usuario actúa como un puente clave entre otros participantes.';
-
-  @override
   String get top_transitions_view_title => '¿Quién responde a quién?';
 
   @override
@@ -433,9 +327,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get log_empty => '(vacío)';
-
-  @override
-  String get info_wrapper_info_button => '¿Qué significa esto?';
 
   @override
   String get export_button_label => 'Exportar';
@@ -495,4 +386,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unsupported_file_action => 'OK';
+
+  @override
+  String get home_try_sample_chat => 'Probar con un chat de ejemplo';
+
+  @override
+  String get log_copy_button => 'Copiar';
+
+  @override
+  String get log_copied => 'Registro copiado al portapapeles';
+
+  @override
+  String get log_clear_button => 'Limpiar';
+
+  @override
+  String get ai_summary_title => 'Resumen para IA';
+
+  @override
+  String get ai_summary_description => 'Copia un resumen del análisis y pégalo en tu asistente de IA junto con una de estas preguntas. Incluye los nombres de los participantes, palabras y emojis frecuentes y estadísticas, pero no los mensajes.';
+
+  @override
+  String get ai_summary_prompts_title => 'Preguntas sugeridas';
+
+  @override
+  String get ai_summary_copy_prompt => 'Copiar pregunta';
+
+  @override
+  String get ai_summary_prompt_copied => 'Pregunta copiada';
+
+  @override
+  String get ai_summary_copy_button => 'Copiar resumen';
+
+  @override
+  String get ai_summary_copied => 'Resumen copiado al portapapeles';
+
+  @override
+  String get ai_prompt_summary_title => 'Resumen general';
+
+  @override
+  String get ai_prompt_summary_text => 'Con estas estadísticas del chat, resume en 3 o 4 frases qué tan activo es y quiénes participan más.';
+
+  @override
+  String get ai_prompt_topics_title => 'Temas';
+
+  @override
+  String get ai_prompt_topics_text => 'A partir de las palabras más frecuentes, ¿de qué temas parece tratar este chat?';
+
+  @override
+  String get ai_prompt_dynamics_title => 'Dinámica del grupo';
+
+  @override
+  String get ai_prompt_dynamics_text => 'Compara a los participantes: ¿quién escribe más, a qué horas y qué palabras o emojis distinguen a cada uno?';
 }

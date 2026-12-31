@@ -9,11 +9,15 @@ class ExportButton extends StatelessWidget {
   final String fileName;
   final Map<String, dynamic>? dataMap;
 
+  /// Opens the AI summary dialog. The menu entry is hidden when null.
+  final VoidCallback? onAiSummary;
+
   const ExportButton({
     super.key,
     required this.repaintBoundaryKey,
     required this.fileName,
     this.dataMap,
+    this.onAiSummary,
   });
 
   @override
@@ -23,6 +27,11 @@ class ExportButton extends StatelessWidget {
     return PopupMenuButton<String>(
       tooltip: loc.export_button_label,
       onSelected: (value) async {
+        if (value == 'ai_summary') {
+          onAiSummary?.call();
+          return;
+        }
+
         // If the user selected image, export the widget image using the
         // provided RepaintBoundary key.
         if (value == 'image') {
@@ -51,11 +60,15 @@ class ExportButton extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
+        PopupMenuItem(value: 'image', child: Text(loc.export_image)),
         PopupMenuItem(value: 'csv', child: Text(loc.export_csv)),
         PopupMenuItem(value: 'json', child: Text(loc.export_json)),
         PopupMenuItem(value: 'yaml', child: Text(loc.export_yaml)),
         PopupMenuItem(value: 'toon', child: Text(loc.export_toon)),
-        PopupMenuItem(value: 'image', child: Text(loc.export_image)),
+        if (onAiSummary != null) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem(value: 'ai_summary', child: Text(loc.ai_summary_title)),
+        ],
       ],
       child: FloatingActionButton(
         onPressed: null,

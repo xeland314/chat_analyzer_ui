@@ -46,45 +46,15 @@
   "activity_heatmap_no_message_activity": "No message activity for this year.",
   "activity_heatmap_messages_on_date": "{count} messages on {date}.",
   "activity_heatmap_close_button": "Close",
-  "advanced_analysis_view_title": "Hidden Insights",
-  "advanced_analysis_view_reply_matrix_title": "Reply Matrix",
-  "advanced_analysis_view_reply_matrix_info": "This table shows how many replies each participant received from others.",
-  "advanced_analysis_view_markov_chain_title": "Conversation Flow",
-  "advanced_analysis_view_markov_chain_info": "How likely it is for one person to reply after another.",
-  "analysis_result_view_advanced_analysis_title": "Advanced Analysis",
-  "analysis_result_view_view_advanced_analysis_button": "View Advanced Analysis",
   "analysis_result_view_chat_analysis_report_filename": "chat_analysis_report",
-  "composite_affinity_view_title": "Strong Connections",
-  "composite_affinity_view_from_to": "From \\ To",
   "dashboard_view_title": "Group Summary",
-  "emitter_similarity_view_title": "Similar Communication Styles",
-  "emitter_similarity_view_participant_participant": "Participant \\ Participant",
   "frequency_list_view_no_data": "No data found.",
   "hourly_activity_chart_title": "Most Active Hours",
   "hourly_activity_chart_hour": "{hour}h",
   "hourly_activity_chart_messages_tooltip": "{count} messages",
-  "markov_chain_view_matrix_copied_snackbar": "Matrix copied to clipboard (CSV/TSV format)",
-  "markov_chain_view_title": "Markov Chain - Transition Probabilities",
-  "markov_chain_view_from_to": "From \\ To",
-  "markov_chain_view_copy_matrix_button": "Copy Transition Matrix",
-  "markov_chain_view_export_matrix_button": "Export Transition Matrix",
-  "@markov_chain_view_export_matrix_button": {
-    "description": "Label for exporting the transition matrix to a file"
-  },
-  "matrix_squared_view_title": "Normalized Indirect Influence (M²)",
-  "matrix_squared_view_from_to": "From \\ To",
   "participant_stats_view_subtitle": "{messageCount} messages, {multimediaCount} multimedia files",
   "participant_stats_view_most_common_words": "Most Common Words",
   "participant_stats_view_most_common_emojis": "Most Common Emojis",
-  "receiver_similarity_view_title": "Similar Communication Roles",
-  "receiver_similarity_view_participant_participant": "Participant \\ Participant",
-  "reply_matrix_table_copied_snackbar": "Reply table copied to clipboard (TSV format)",
-  "reply_matrix_table_replier_to": "Replier \\ To",
-  "reply_matrix_table_out_degree": "Messages sent",
-  "reply_matrix_table_balance": "Balance (sent - received)",
-  "reply_matrix_table_title": "Who Replies to Whom",
-  "reply_matrix_table_in_degree": "Messages received",
-  "reply_matrix_table_copy_button": "Copy Reply Table",
   "display_options_dialog_language_selector_title": "Language",
   "language_english": "English",
   "language_spanish": "Spanish",
@@ -122,20 +92,11 @@
   "key_relationships_strong_pair": "Strong Pair",
   "key_relationships_monologue": "Monologue",
   "key_relationships_reciprocity": "Reciprocity: {reciprocity}",
-  "markov_simulation_view_button": "🔮 Simulate conversation",
-  "markov_simulation_view_length": "Length: {length} messages",
-  "markov_simulation_view_no_simulation": "No simulation generated yet",
-  "top_brokers_cards_title": "Top Brokers",
-  "top_brokers_cards_no_brokers_message": "No significant brokers found in this conversation. This suggests that communication is linear (A -> B -> C) or dispersed, without a single crucial \"bridge\" connecting other pairs of users.",
-  "top_brokers_cards_broker_score": "Broker Score: {score}",
-  "top_brokers_cards_broker_description": "This user acts as a key bridge between other participants.",
   "top_transitions_view_title": "Who Replies to Whom?",
   "top_transitions_view_description": "Top {topCount} of {maxTransitions} transitions",
   "log_title": "Log",
   "log_empty": "(empty)",
-  "info_wrapper_info_button": "What does this mean?",
-  "export_button_label": "Export"
-  ,
+  "export_button_label": "Export",
   "export_csv": "Export as CSV",
   "@export_csv": {
     "description": "Label for exporting data as CSV"
@@ -155,8 +116,7 @@
   "export_image": "Export Image",
   "@export_image": {
     "description": "Label for exporting the analysis as an image"
-  }
-  ,
+  },
   "export_exported_to": "Exported to: {path}",
   "@export_exported_to": {
     "description": "Message shown when a file is exported with its path",
@@ -185,8 +145,7 @@
   "export_no_data_provided": "No structured data provided to export.",
   "@export_no_data_provided": {
     "description": "Message shown when user tries to export without structured data"
-  }
-  ,
+  },
   "open_folder_action": "Open Folder",
   "@open_folder_action": {
     "description": "Label for action to open the folder containing the exported file"
@@ -198,7 +157,9 @@
   "share_exported_text": "Exported {file}",
   "@share_exported_text": {
     "description": "Text for share action when exporting data",
-    "placeholders": { "file": {} }
+    "placeholders": {
+      "file": {}
+    }
   },
   "unsupported_file_title": "Unsupported File",
   "@unsupported_file_title": {
@@ -211,5 +172,22 @@
   "unsupported_file_action": "OK",
   "@unsupported_file_action": {
     "description": "Button label to close the unsupported file dialog"
-  }
+  },
+  "home_try_sample_chat": "Try a sample chat",
+  "log_copy_button": "Copy",
+  "log_copied": "Logs copied to clipboard",
+  "log_clear_button": "Clear",
+  "ai_summary_title": "Summary for AI",
+  "ai_summary_description": "Copy a summary of the analysis and paste it into your AI assistant along with one of these questions. It includes participant names, frequent words and emojis, and statistics, but not the messages.",
+  "ai_summary_prompts_title": "Suggested questions",
+  "ai_summary_copy_prompt": "Copy question",
+  "ai_summary_prompt_copied": "Question copied",
+  "ai_summary_copy_button": "Copy summary",
+  "ai_summary_copied": "Summary copied to clipboard",
+  "ai_prompt_summary_title": "General summary",
+  "ai_prompt_summary_text": "Using these chat statistics, summarize in 3 or 4 sentences how active the chat is and who takes part the most.",
+  "ai_prompt_topics_title": "Topics",
+  "ai_prompt_topics_text": "Based on the most frequent words, what topics does this chat seem to be about?",
+  "ai_prompt_dynamics_title": "Group dynamics",
+  "ai_prompt_dynamics_text": "Compare the participants: who writes the most, at what times, and what words or emojis set each one apart?"
 }

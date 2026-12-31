@@ -36,20 +36,17 @@ Esta sección analiza la dinámica de la conversación como si fuera una red soc
 
 - **Detección de Conversaciones:**
     - **Umbral Automático:** La aplicación detecta automáticamente el lapso de tiempo natural que separa una conversación de la siguiente.
-    - **Ajuste Interactivo:** Ajusta manualmente el umbral de conversación con un deslizador para ver cómo cambia el análisis en tiempo real.
 - **Métricas de Interacción:**
     - **Iniciadores y Finalizadores de Conversación:** Muestra quién tiende a iniciar y a concluir las conversaciones.
     - **Tiempo de Respuesta Promedio:** Compara cuán rápido responde típicamente cada participante.
 - **Análisis de Red Basado en Grafos:**
-    - **Matriz de Respuestas:** Una tabla detallada que muestra quién responde a quién y con qué frecuencia.
     - **PageRank:** Identifica a los participantes más "influyentes" en la conversación, basándose en quién recibe respuestas de otros miembros influyentes.
-    - **Centralidad de Intermediación (Betweenness Centrality):** Mide la frecuencia con la que un participante actúa como un "puente" o "conector" en el flujo de comunicación entre otros miembros. Esto ayuda a identificar a los conectores clave en el grupo.
 
 ### 4. Visualizaciones y Exportación
 
 - **Gráficos Interactivos:** La mayoría de las métricas se presentan usando gráficos claros e interactivos de la librería `fl_chart`.
 - **Visualizador de Grafos:** Una representación visual de la red de interacción usando la librería `flutter_force_directed_graph`.
-- **Exportación como Imagen:** Comparte o guarda los resultados del análisis como una imagen.
+- **Exportación:** Comparte o guarda los resultados como imagen o como datos (CSV, JSON, YAML y otros formatos).
 
 ## Stack Tecnológico
 

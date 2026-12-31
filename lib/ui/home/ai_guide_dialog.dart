@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../src/models/chat_analysis.dart';
 import '../../l10n/app_localizations.dart';
-import '../../ui/exports/export_service.dart';
 
 class AiGuideDialog extends StatefulWidget {
   final ChatAnalysis analysis;
@@ -80,133 +79,51 @@ class _AiGuideDialogState extends State<AiGuideDialog> {
     };
   }
 
+  Future<void> _copy(String text, String confirmation) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger.showSnackBar(SnackBar(content: Text(confirmation)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final compact = _buildCompactSummary();
+    final textTheme = Theme.of(context).textTheme;
     // Constrain height so content can scroll on small screens
     final maxHeight = MediaQuery.of(context).size.height * 0.75;
 
-    // Example prompts (can be localized later)
-    final prompts = <Map<String, String>>[
-      {
-        'title': 'Executive Summary (short)',
-        'text': 'Provide a 3–4 sentence executive summary of this conversation, highlighting main topics, participants activity, and suggested actions. Use the compact JSON payload provided.'
-      },
-      {
-        'title': 'Topic Extraction',
-        'text': 'Extract the top 5 topics discussed in the conversation and list supporting example messages or keywords.'
-      },
-      {
-        'title': 'Action Items',
-        'text': 'Identify up to 10 concrete action items mentioned or implied in the conversation, with an estimated priority (high/medium/low).'
-      },
+    final prompts = [
+      (loc.ai_prompt_summary_title, loc.ai_prompt_summary_text),
+      (loc.ai_prompt_topics_title, loc.ai_prompt_topics_text),
+      (loc.ai_prompt_dynamics_title, loc.ai_prompt_dynamics_text),
     ];
 
-    // Attach suggested prompts into the compact payload for TOON export
-    final suggestedPrompts = prompts.map((p) => {'title': p['title'], 'text': p['text']}).toList();
-    final compactForToon = Map<String, dynamic>.from(compact);
-    compactForToon['suggested_prompts'] = suggestedPrompts;
-
-    final compactJson = const JsonEncoder.withIndent('  ').convert(compact);
-
     return AlertDialog(
-      title: Text('${loc.export_button_label} — AI Guide'),
+      title: Text(loc.ai_summary_title),
       content: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
+        constraints: BoxConstraints(maxHeight: maxHeight, maxWidth: 560),
         child: Scrollbar(
           controller: _scrollController,
-          thumbVisibility: true,
           child: SingleChildScrollView(
             controller: _scrollController,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(loc.analysis_result_view_advanced_analysis_title, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Text('Total messages: ${compact['total_messages']}'),
-                const SizedBox(height: 8),
-                Text('Participants:', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 4),
-                ...widget.analysis.participants.map((p) => ListTile(
-                      dense: true,
-                      title: Text(p.name),
-                      subtitle: Text('Messages: ${p.messageCount}  •  Peak hour: ${p.messageCountByHour.entries.isEmpty ? 0 : p.messageCountByHour.entries.reduce((a,b) => a.value>=b.value ? a : b).key}'),
-                    )),
-                const SizedBox(height: 8),
-                Text('Top words', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 4),
-                Text(compact['summary']['top_words'].map((e) => '${e[0]} (${e[1]})').join(', ')),
-                const SizedBox(height: 8),
-                Text('Top emojis', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 4),
-                Text(compact['summary']['top_emojis'].map((e) => '${e[0]} (${e[1]})').join(', ')),
-                const SizedBox(height: 12),
-                Text('Sample prompts', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 6),
-                ...prompts.map((p) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(p['title']!, style: Theme.of(context).textTheme.bodyMedium),
-                          const SizedBox(height: 4),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: SelectableText(p['text']!)),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                tooltip: 'Copy prompt',
-                                icon: const Icon(Icons.copy),
-                                onPressed: () {
-                                  Clipboard.setData(ClipboardData(text: p['text']!));
-                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Prompt copied')));
-                                },
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    )),
-                const SizedBox(height: 8),
-                Text('Compact JSON (copy to send to an LLM):', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 6),
-                SelectableText(compactJson),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: () async {
-                        // Create a TOON representation of the compact summary and copy it to clipboard
-                        try {
-                          final messenger = ScaffoldMessenger.of(context);
-                          final navigator = Navigator.of(context);
-                          final toonText = await ExportService.toToonString(compactForToon);
-                          await Clipboard.setData(ClipboardData(text: toonText));
-                          if (!mounted) return;
-                          navigator.pop();
-                          messenger.showSnackBar(const SnackBar(content: Text('TOON copied to clipboard')));
-                        } catch (e) {
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copy failed: $e')));
-                        }
-                      },
-                      icon: const Icon(Icons.copy_all),
-                      label: const Text('Copy as TOON'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(text: compactJson));
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Compact JSON copied to clipboard')));
-                      },
+                Text(loc.ai_summary_description),
+                const SizedBox(height: 16),
+                Text(loc.ai_summary_prompts_title, style: textTheme.titleSmall),
+                for (final (title, text) in prompts)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(title),
+                    subtitle: Text(text),
+                    trailing: IconButton(
+                      tooltip: loc.ai_summary_copy_prompt,
                       icon: const Icon(Icons.copy),
-                      label: const Text('Copy JSON'),
+                      onPressed: () => _copy(text, loc.ai_summary_prompt_copied),
                     ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ),
@@ -216,6 +133,14 @@ class _AiGuideDialogState extends State<AiGuideDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(loc.disclaimer_modal_privacy_notice_close_button),
+        ),
+        FilledButton.icon(
+          onPressed: () => _copy(
+            const JsonEncoder.withIndent('  ').convert(_buildCompactSummary()),
+            loc.ai_summary_copied,
+          ),
+          icon: const Icon(Icons.copy_all),
+          label: Text(loc.ai_summary_copy_button),
         ),
       ],
     );

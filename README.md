@@ -37,20 +37,17 @@ This section analyzes the dynamics of the conversation as a social network.
 
 - **Conversation Detection:**
     - **Automatic Threshold:** The app automatically detects the natural time gap that separates one conversation from the next.
-    - **Interactive Adjustment:** Manually adjust the conversation threshold with a slider to see how the analysis changes in real-time.
 - **Interaction Metrics:**
     - **Conversation Starters & Enders:** See who tends to initiate and conclude conversations.
     - **Average Response Time:** Compare how quickly each participant typically replies.
 - **Graph-Based Network Analysis:**
-    - **Reply Matrix:** A detailed table showing who replies to whom and with what frequency.
     - **PageRank:** Identifies the most "influential" participants in the conversation based on who gets replied to by other influential members.
-    - **Betweenness Centrality:** Measures how often a participant acts as a "bridge" or "broker" in the communication flow between other members. This helps identify key connectors in the group.
 
 ### 4. Visualizations & Export
 
 - **Interactive Charts:** Most metrics are presented using clear, interactive charts and graphs from the `fl_chart` library.
 - **Graph Visualizer:** A visual representation of the interaction network using the `flutter_force_directed_graph` library.
-- **Image Export:** Share or save the analysis results as a convenient image.
+- **Export:** Share or save the results as an image, or as data (CSV, JSON, YAML and other formats).
 
 ## Tech Stack
 

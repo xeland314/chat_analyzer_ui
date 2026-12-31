@@ -1,7 +1,7 @@
 AI usage guide — Structured exports + sample prompts
 ===============================================
 
-This document explains how to use the app's structured exports (JSON/YAML/TOON/CSV) to work with an LLM or other analysis tools without sending full raw chats. It includes sample export snippets, recommended prompt templates, privacy notes, and a short glossary for non-technical users.
+This document explains how to use the app's structured exports (JSON/YAML/CSV) to work with an LLM or other analysis tools without sending full raw chats. It includes sample export snippets, recommended prompt templates, privacy notes, and a short glossary for non-technical users.
 
 Nota: este documento es bilingüe (English / Español).
 
@@ -9,8 +9,8 @@ Nota: este documento es bilingüe (English / Español).
 
 1) Why structured exports
 -------------------------
-- Structured exports (JSON/YAML/TOON/CSV) let you share only the summarized/needed data with an LLM or other tools. This saves tokens and preserves privacy.
-- Recommended: use the JSON/YAML/TOON export containing `participants`, `messages_by_hour`, and a small `summary` (top words, emoji counts, sentiment aggregates).
+- Structured exports (JSON/YAML/CSV) let you share only the summarized/needed data with an LLM or other tools. This saves tokens and preserves privacy.
+- Recommended: use the JSON/YAML export containing `participants`, `messages_by_hour`, and a small `summary` (top words, emoji counts, sentiment aggregates).
 
 2) Recommended fields to export
 --------------------------------
@@ -32,25 +32,10 @@ Include a compact summary rather than full message text when possible. Example m
 }
 ```
 
-3) TOON / compact formats
--------------------------
-- If you use TOON, prefer encoding only the `summary` + `participants` sections (not full messages). That keeps payload small.
-- Example TOON snippet (very short):
-
-```
-chat_analysis:
-  period:
-    start: 2024-01-01T00:00:00Z
-    end: 2024-12-07T23:59:59Z
-  total_messages: 1543
-  participants:
-    - name: Alice
-      messageCount: 892
-      peak_hour: 14
-      messages_by_hour: [12,23,34,...]
-  summary:
-    top_words: [[proyecto,120],[reunión,90]]
-```
+3) Compact formats
+------------------
+- Use "Export → Summary for AI" to copy the `summary` + `participants` sections as JSON, without the messages.
+- The export menu also offers other formats, including TOON, for the full data set (messages included).
 
 4) Prompt templates (save tokens, be explicit)
 ---------------------------------------------

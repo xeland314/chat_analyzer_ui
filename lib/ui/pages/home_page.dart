@@ -13,7 +13,6 @@ import '../home/analysis_view.dart';
 import '../common/log.dart';
 import '../home/display_options_dialog.dart';
 import '../../l10n/app_localizations.dart';
-import '../home/ai_guide_dialog.dart';
 
 // --- Helper ---
 Future<ChatAnalysis> _analyzeInIsolate(Map<String, String> args) async {
@@ -109,13 +108,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _pickAndAnalyzeFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['txt', 'zip'],
     );
 
-    if (result != null && result.files.single.path != null) {
-      final path = result.files.single.path!;
+    final path = result?.path;
+    if (path != null) {
       final lower = path.toLowerCase();
       if (lower.endsWith('.zip')) {
         try {
@@ -180,13 +179,6 @@ class _HomePageState extends State<HomePage> {
         actions: [
           if (_analysis != null)
             IconButton(
-              icon: const Icon(Icons.description),
-              onPressed: _openAiGuide,
-              tooltip: 'AI Guide',
-              color: Colors.white,
-            ),
-          if (_analysis != null)
-            IconButton(
               icon: const Icon(Icons.chat),
               onPressed: _viewFullChat,
               tooltip: appLocalizations.home_action_tooltip,
@@ -205,17 +197,6 @@ class _HomePageState extends State<HomePage> {
               tooltip: appLocalizations.home_action_reset,
               color: Colors.white,
             ),
-          IconButton(
-            icon: const Icon(Icons.bug_report),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => const LogViewerDialog(),
-              );
-            },
-            tooltip: appLocalizations.home_action_logs,
-            color: Colors.white,
-          ),
         ],
       ),
       body: DropTarget(
@@ -257,7 +238,7 @@ class _HomePageState extends State<HomePage> {
       floatingActionButton: _analysis == null
           ? FloatingActionButton.extended(
               onPressed: _loadSampleChat,
-              label: const Text('Probar chat de prueba'),
+              label: Text(appLocalizations.home_try_sample_chat),
               icon: const Icon(Icons.play_arrow),
             )
           : null,
@@ -279,13 +260,5 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  Future<void> _openAiGuide() async {
-    if (_analysis == null) return;
-    showDialog(
-      context: context,
-      builder: (context) => AiGuideDialog(analysis: _analysis!),
-    );
   }
 }
