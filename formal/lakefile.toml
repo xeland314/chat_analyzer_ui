@@ -1,0 +1,5 @@
+name = "ChatAnalyzer"
+defaultTargets = ["ChatAnalyzer"]
+
+[[lean_lib]]
+name = "ChatAnalyzer"

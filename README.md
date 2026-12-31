@@ -28,20 +28,20 @@ A cross-platform Flutter application to import, parse, and analyze chat logs (li
     - **Activity Heatmap:** A GitHub-style calendar heatmap visualizing message frequency throughout the year.
     - **Hourly Activity:** A bar chart showing the most active hours of the day for sending messages.
 - **Sentiment Analysis:**
-    - **Message-level Sentiment:** Each message is analyzed for positive, negative, or neutral sentiment.
+    - **Message-level Sentiment:** Positive, negative, neutral or "no signal" (no known emotional word), from a Spanish and English dictionary that handles negation, intensifiers, laughs and emojis. It does not detect irony.
     - **Sentiment Heatmap:** A calendar view showing the average sentiment for each day, colored from red (negative) to green (positive).
+- **Writing Style:** Intensity, questions, mix of positive and negative, words per message and variety of vocabulary for each participant.
 
 ### 3. Interaction & Social Network Analysis
 
-This section analyzes the dynamics of the conversation as a social network.
-
-- **Conversation Detection:**
-    - **Automatic Threshold:** The app automatically detects the natural time gap that separates one conversation from the next.
+- **Conversation Detection:** The app estimates from the chat itself the pause that separates one conversation from the next.
 - **Interaction Metrics:**
     - **Conversation Starters & Enders:** See who tends to initiate and conclude conversations.
-    - **Average Response Time:** Compare how quickly each participant typically replies.
-- **Graph-Based Network Analysis:**
-    - **PageRank:** Identifies the most "influential" participants in the conversation based on who gets replied to by other influential members.
+    - **Typical Response Time:** The median time each participant takes to reply.
+    - **Reply Rate:** How often each participant's turns get a reply.
+    - **Participation Equity:** How evenly messages, words and conversation starts are shared.
+
+The formulas are checked with the Lean 4 proofs in [`formal/`](formal/README.md), which also lists what they do not prove.
 
 ### 4. Visualizations & Export
 
@@ -57,3 +57,16 @@ This section analyzes the dynamics of the conversation as a social network.
     - **UI & Charting**: `fl_chart`, `flutter_heatmap_calendar`
     - **File Handling**: `file_picker`, `desktop_drop`, `receive_sharing_intent`
     - **Analysis**: `dart_sentiment`, `flutter_force_directed_graph`
+
+## Signing the Android release
+
+Release builds are signed with the keystore described in `android/key.properties`, which is not in the repository:
+
+```properties
+storeFile=/absolute/path/to/keystore.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Without that file the APK is signed with the debug key, which is only good for local tests.

@@ -446,8 +446,26 @@ abstract class AppLocalizations {
   /// No description provided for @response_time_chart_title.
   ///
   /// In en, this message translates to:
-  /// **'Average Response Time'**
+  /// **'Typical Response Time'**
   String get response_time_chart_title;
+
+  /// No description provided for @response_time_chart_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Median: half of the replies arrive sooner. WhatsApp only stores minutes.'**
+  String get response_time_chart_description;
+
+  /// No description provided for @response_time_chart_under_a_minute.
+  ///
+  /// In en, this message translates to:
+  /// **'under 1 min'**
+  String get response_time_chart_under_a_minute;
+
+  /// No description provided for @conversations_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations: {count}. A new one is counted after a pause of more than {duration} (estimated from this chat).'**
+  String conversations_summary(Object count, Object duration);
 
   /// No description provided for @sentiment_bar_chart_title.
   ///
@@ -490,6 +508,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} neutral'**
   String sentiment_bar_chart_neutral_legend(Object count);
+
+  /// No description provided for @sentiment_bar_chart_no_signal_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal: {percent}%'**
+  String sentiment_bar_chart_no_signal_tooltip(Object percent);
+
+  /// No description provided for @sentiment_bar_chart_no_signal_legend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} no signal'**
+  String sentiment_bar_chart_no_signal_legend(Object count);
+
+  /// No description provided for @sentiment_bar_chart_description.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal: messages without any known emotional word or emoji. The analysis is based on a dictionary and does not detect irony.'**
+  String get sentiment_bar_chart_description;
+
+  /// No description provided for @writing_style_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing Style'**
+  String get writing_style_title;
+
+  /// No description provided for @writing_style_words_per_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Words per message'**
+  String get writing_style_words_per_message;
+
+  /// No description provided for @writing_style_intensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Intensity (exclamations, emojis, laughs, capitals)'**
+  String get writing_style_intensity;
+
+  /// No description provided for @writing_style_questions.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages with questions'**
+  String get writing_style_questions;
+
+  /// No description provided for @writing_style_ambivalence.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix of positive and negative'**
+  String get writing_style_ambivalence;
+
+  /// No description provided for @writing_style_vocabulary.
+  ///
+  /// In en, this message translates to:
+  /// **'Different words out of 50'**
+  String get writing_style_vocabulary;
 
   /// No description provided for @sentiment_heatmap_title.
   ///
@@ -575,29 +647,47 @@ abstract class AppLocalizations {
   /// **'Participation Equity'**
   String get equity_gauges_title;
 
-  /// No description provided for @equity_gauges_speaking_equity.
+  /// No description provided for @equity_gauges_messages.
   ///
   /// In en, this message translates to:
-  /// **'Speaking Equity'**
-  String get equity_gauges_speaking_equity;
+  /// **'Messages'**
+  String get equity_gauges_messages;
 
-  /// No description provided for @equity_gauges_listening_equity.
+  /// No description provided for @equity_gauges_words.
   ///
   /// In en, this message translates to:
-  /// **'Listening Equity'**
-  String get equity_gauges_listening_equity;
+  /// **'Words'**
+  String get equity_gauges_words;
+
+  /// No description provided for @equity_gauges_starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Who starts conversations'**
+  String get equity_gauges_starts;
 
   /// No description provided for @equity_gauges_description.
   ///
   /// In en, this message translates to:
-  /// **'(0 = perfect equality, 1 = perfect inequality)'**
+  /// **'100% = everyone the same, 0% = one person does it all'**
   String get equity_gauges_description;
 
-  /// No description provided for @influence_podium_title.
+  /// No description provided for @reply_podium_title.
   ///
   /// In en, this message translates to:
-  /// **'Influence Podium'**
-  String get influence_podium_title;
+  /// **'Who Gets the Most Replies?'**
+  String get reply_podium_title;
+
+  /// No description provided for @reply_podium_value.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of {turns}'**
+  String reply_podium_value(Object percent, Object turns);
+
+  /// No description provided for @reply_podium_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns that got a reply within the same conversation. Consecutive messages by one person are a single turn.'**
+  String get reply_podium_description;
 
   /// No description provided for @interactive_network_graph_title.
   ///
@@ -611,11 +701,11 @@ abstract class AppLocalizations {
   /// **'Avatar Size:'**
   String get network_size_mode_label;
 
-  /// No description provided for @network_size_mode_influence.
+  /// No description provided for @network_size_mode_activity.
   ///
   /// In en, this message translates to:
-  /// **'By Influence'**
-  String get network_size_mode_influence;
+  /// **'By Messages'**
+  String get network_size_mode_activity;
 
   /// No description provided for @network_size_mode_uniform.
   ///
@@ -632,13 +722,13 @@ abstract class AppLocalizations {
   /// No description provided for @key_relationships_strong_pair.
   ///
   /// In en, this message translates to:
-  /// **'Strong Pair'**
+  /// **'They reply to each other equally'**
   String get key_relationships_strong_pair;
 
   /// No description provided for @key_relationships_monologue.
   ///
   /// In en, this message translates to:
-  /// **'Monologue'**
+  /// **'Mostly one way'**
   String get key_relationships_monologue;
 
   /// No description provided for @key_relationships_reciprocity.
@@ -658,6 +748,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top {topCount} of {maxTransitions} transitions'**
   String top_transitions_view_description(Object maxTransitions, Object topCount);
+
+  /// No description provided for @top_transitions_view_value.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times ({percent}% of their replies)'**
+  String top_transitions_view_value(Object count, Object percent);
 
   /// No description provided for @log_title.
   ///

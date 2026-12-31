@@ -1,16 +1,12 @@
-import 'package:dart_sentiment/dart_sentiment.dart';
 import 'package:intl/intl.dart';
 import '../../src/models/chat_analysis.dart';
 import '../../src/models/chat_message.dart';
 import '../../src/models/chat_participant.dart';
+import 'message_metrics.dart';
+import 'stopwords.dart';
 
 class ChatParserOptimized {
-  final _sentiment = SentimentFactory.fromDartSentiment(
-    spanish: es,
-    english: en,
-    emojis: emojis,
-    emoticons: emoticon,
-  );
+  final _analyzer = MessageAnalyzer();
 
   // OPTIMIZACIÓN 1: Compilar RegExp una sola vez (ya lo tenías bien)
   late final _linePattern = RegExp(
@@ -41,6 +37,7 @@ class ChatParserOptimized {
     String? currentAuthor;
     DateTime? currentDateTime;
     final messageBuffer = StringBuffer();
+    var messageCount = 0;
 
     // OPTIMIZACIÓN 6: Función inline para guardar mensaje
     void savePreviousMessage() {
@@ -49,15 +46,18 @@ class ChatParserOptimized {
           messageBuffer.isNotEmpty) {
         final messageContent = messageBuffer.toString().trimRight();
 
-        // OPTIMIZACIÓN 7: Análisis de sentimiento más eficiente
-        // Considera cachear o hacer batch processing si es posible
-        final sentimentResult = _sentiment.analysis(messageContent);
+        final metrics =
+            mediaOmittedWords.contains(messageContent.trim().toLowerCase())
+            ? MessageMetrics.none
+            : _analyzer.analyze(messageContent);
 
         final message = ChatMessage(
           author: currentAuthor,
           content: messageContent,
           dateTime: currentDateTime,
-          sentimentScore: (sentimentResult['score'] as num).toDouble(),
+          sentimentScore: metrics.valence,
+          metrics: metrics,
+          index: messageCount++,
         );
 
         // OPTIMIZACIÓN 8: putIfAbsent evita doble lookup

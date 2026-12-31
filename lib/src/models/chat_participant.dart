@@ -1,6 +1,40 @@
-import 'package:chat_analyzer_ui/src/analysis/emoji_regex.dart';
+import '../analysis/emoji_regex.dart';
+import '../analysis/message_metrics.dart';
 import '../analysis/stopwords.dart';
 import 'chat_message.dart';
+
+/// Aspects of how someone writes, independent of how much they write.
+class WritingStyle {
+  final double wordsPerMessage;
+
+  /// Share of messages that ask something, 0 to 1.
+  final double questionShare;
+
+  /// Mean expressive energy, 0 to 1.
+  final double intensity;
+
+  /// Mean mix of positive and negative load among messages with signal, 0 to 1.
+  final double ambivalence;
+
+  /// Expected different words in 50 of theirs (common words excluded), 0 to 50.
+  final double? vocabulary;
+
+  const WritingStyle({
+    required this.wordsPerMessage,
+    required this.questionShare,
+    required this.intensity,
+    required this.ambivalence,
+    required this.vocabulary,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'wordsPerMessage': wordsPerMessage,
+    'questionShare': questionShare,
+    'intensity': intensity,
+    'ambivalence': ambivalence,
+    'distinctWordsPer50': vocabulary,
+  };
+}
 
 class ChatParticipant {
   final String name;
@@ -60,30 +94,64 @@ class ChatParticipant {
     return counts;
   }
 
+  /// Mean valence of each day, only over messages with emotional signal. Days without
+  /// any are left out: they are unknown, not neutral.
   Map<DateTime, double> get sentimentScorePerDay {
     if (_sentimentScorePerDay != null) return _sentimentScorePerDay!;
     final dailyScores = <DateTime, double>{};
     messagesByDate.forEach((date, messagesOnDay) {
-      if (messagesOnDay.isNotEmpty) {
-        final totalScore = messagesOnDay.fold(
-          0.0,
-          (sum, msg) => sum + msg.sentimentScore,
-        );
-        dailyScores[date] = totalScore / messagesOnDay.length;
-      } else {
-        dailyScores[date] = 0.0;
-      }
+      final scores = [
+        for (final m in messagesOnDay)
+          if (m.metrics.hasSignal) m.metrics.valence,
+      ];
+      if (scores.isNotEmpty) dailyScores[date] = _mean(scores);
     });
     _sentimentScorePerDay = dailyScores;
     return dailyScores;
   }
+
+  static double _mean(Iterable<double> values) =>
+      values.isEmpty ? 0 : values.reduce((a, b) => a + b) / values.length;
+
+  static bool _isMedia(ChatMessage message) =>
+      mediaOmittedWords.contains(message.content.trim().toLowerCase());
+
+  late final Iterable<ChatMessage> _textMessages = messages
+      .where((m) => !_isMedia(m))
+      .toList();
+
+  static final _word = RegExp(r"\p{L}[\p{L}\p{M}'’]*", unicode: true);
+
+  /// Total words written, media excluded.
+  late final int wordCount = _textMessages.fold(
+    0,
+    (sum, m) => sum + _word.allMatches(m.content).length,
+  );
+
+  /// How this person writes. Everything is an average or a share, so it does not depend
+  /// on how much they write. Null without text messages.
+  late final WritingStyle? style = _textMessages.isEmpty
+      ? null
+      : WritingStyle(
+          wordsPerMessage: wordCount / _textMessages.length,
+          questionShare:
+              _textMessages.where((m) => m.metrics.isQuestion).length /
+              _textMessages.length,
+          intensity: _mean(_textMessages.map((m) => m.metrics.intensity)),
+          ambivalence: _mean(
+            _textMessages
+                .where((m) => m.metrics.hasSignal)
+                .map((m) => m.metrics.ambivalence),
+          ),
+          vocabulary: expectedDistinctWords(wordFrequency.values),
+        );
 
   int get multimediaCount {
     if (_multimediaCount != null) return _multimediaCount!;
 
     int count = 0;
     for (final message in messages) {
-      if (mediaOmittedWords.contains(message.content.trim().toLowerCase())) {
+      if (_isMedia(message)) {
         count++;
       }
     }
@@ -91,18 +159,21 @@ class ChatParticipant {
     return count;
   }
 
+  /// Text messages by sentiment. `NoSignal` counts those without any known emotional
+  /// word, which must not be read as neutral. Media is not counted.
   Map<String, int> get sentimentAnalysis {
     if (_sentimentAnalysis != null) return _sentimentAnalysis!;
 
-    final analysis = {'Positive': 0, 'Negative': 0, 'Neutral': 0};
-    for (final message in messages) {
-      if (message.sentimentScore > 0) {
-        analysis['Positive'] = analysis['Positive']! + 1;
-      } else if (message.sentimentScore < 0) {
-        analysis['Negative'] = analysis['Negative']! + 1;
-      } else {
-        analysis['Neutral'] = analysis['Neutral']! + 1;
-      }
+    final analysis = {'Positive': 0, 'Negative': 0, 'Neutral': 0, 'NoSignal': 0};
+    for (final message in _textMessages) {
+      final key = !message.metrics.hasSignal
+          ? 'NoSignal'
+          : switch (valenceSign(message.metrics.valence)) {
+              1 => 'Positive',
+              -1 => 'Negative',
+              _ => 'Neutral',
+            };
+      analysis[key] = analysis[key]! + 1;
     }
     _sentimentAnalysis = analysis;
     return analysis;
@@ -181,6 +252,7 @@ class ChatParticipant {
         'wordFrequency': wordFrequency,
         'emojiFrequency': emojiFrequency,
         'sentimentAnalysis': sentimentAnalysis,
+        'style': style?.toMap(),
         // Activity by hour: array of 24 integers, index = hour (0-23)
         'messages_by_hour': List<int>.generate(24, (i) => messageCountByHour[i] ?? 0),
         // Peak hour (0-23) where the participant sent the most messages

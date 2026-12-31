@@ -16,7 +16,7 @@ class ChatAnalysis {
   static List<ChatMessage> _calculateAllMessages(
       List<ChatParticipant> participants) {
     final allMessages = participants.expand((p) => p.messages).toList();
-    allMessages.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    allMessages.sort(ChatMessage.compareChronologically);
     return allMessages;
   }
   Map<String, dynamic> toMap() => {

@@ -193,7 +193,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get language_spanish => 'Español';
 
   @override
-  String get response_time_chart_title => 'Tiempo de Respuesta Promedio';
+  String get response_time_chart_title => 'Tiempo de Respuesta Habitual';
+
+  @override
+  String get response_time_chart_description => 'Mediana: la mitad de las respuestas llega antes. WhatsApp solo guarda los minutos.';
+
+  @override
+  String get response_time_chart_under_a_minute => 'menos de 1 min';
+
+  @override
+  String conversations_summary(Object count, Object duration) {
+    return 'Conversaciones: $count. Se cuenta una nueva tras una pausa de más de $duration (estimado a partir de este chat).';
+  }
 
   @override
   String get sentiment_bar_chart_title => 'Análisis de Sentimiento';
@@ -227,6 +238,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String sentiment_bar_chart_neutral_legend(Object count) {
     return '$count neutral';
   }
+
+  @override
+  String sentiment_bar_chart_no_signal_tooltip(Object percent) {
+    return 'Sin señal: $percent%';
+  }
+
+  @override
+  String sentiment_bar_chart_no_signal_legend(Object count) {
+    return '$count sin señal';
+  }
+
+  @override
+  String get sentiment_bar_chart_description => 'Sin señal: mensajes sin palabras ni emojis con carga emocional conocida. El análisis usa un diccionario y no detecta la ironía.';
+
+  @override
+  String get writing_style_title => 'Forma de Escribir';
+
+  @override
+  String get writing_style_words_per_message => 'Palabras por mensaje';
+
+  @override
+  String get writing_style_intensity => 'Intensidad (exclamaciones, emojis, risas, mayúsculas)';
+
+  @override
+  String get writing_style_questions => 'Mensajes con preguntas';
+
+  @override
+  String get writing_style_ambivalence => 'Mezcla de positivo y negativo';
+
+  @override
+  String get writing_style_vocabulary => 'Palabras distintas de cada 50';
 
   @override
   String sentiment_heatmap_title(Object year) {
@@ -277,16 +319,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equity_gauges_title => 'Equidad de Participación';
 
   @override
-  String get equity_gauges_speaking_equity => 'Equidad al Hablar';
+  String get equity_gauges_messages => 'Mensajes';
 
   @override
-  String get equity_gauges_listening_equity => 'Equidad al Escuchar';
+  String get equity_gauges_words => 'Palabras';
 
   @override
-  String get equity_gauges_description => '(0 = igualdad perfecta, 1 = desigualdad perfecta)';
+  String get equity_gauges_starts => 'Quién inicia las conversaciones';
 
   @override
-  String get influence_podium_title => 'Podio de Influencia';
+  String get equity_gauges_description => '100 % = todos por igual, 0 % = lo hace todo una sola persona';
+
+  @override
+  String get reply_podium_title => '¿A quién le responden más?';
+
+  @override
+  String reply_podium_value(Object percent, Object turns) {
+    return '$percent% de $turns';
+  }
+
+  @override
+  String get reply_podium_description => 'Turnos que recibieron respuesta dentro de la misma conversación. Los mensajes seguidos de una persona son un solo turno.';
 
   @override
   String get interactive_network_graph_title => 'Red de Comunicación';
@@ -295,7 +348,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get network_size_mode_label => 'Tamaño de Avatar:';
 
   @override
-  String get network_size_mode_influence => 'Por Influencia';
+  String get network_size_mode_activity => 'Por Mensajes';
 
   @override
   String get network_size_mode_uniform => 'Uniforme (20)';
@@ -304,10 +357,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get key_relationships_title => 'Relaciones Clave';
 
   @override
-  String get key_relationships_strong_pair => 'Par Fuerte';
+  String get key_relationships_strong_pair => 'Se responden por igual';
 
   @override
-  String get key_relationships_monologue => 'Monólogo';
+  String get key_relationships_monologue => 'Casi siempre en un solo sentido';
 
   @override
   String key_relationships_reciprocity(Object reciprocity) {
@@ -320,6 +373,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String top_transitions_view_description(Object maxTransitions, Object topCount) {
     return 'Top $topCount de $maxTransitions transiciones';
+  }
+
+  @override
+  String top_transitions_view_value(Object count, Object percent) {
+    return '$count veces ($percent% de sus respuestas)';
   }
 
   @override

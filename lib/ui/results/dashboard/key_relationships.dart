@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../chat/chat_avatar.dart';
 import '../../../l10n/app_localizations.dart';
 
+/// Pairs that stand out by how balanced their replies are. Only for groups: between two
+/// people replies alternate, so the balance is guaranteed and says nothing
+/// (`two_person_reciprocity` in `formal/`).
 class KeyRelationships extends StatelessWidget {
   final Map<String, Map<String, int>> replies;
 
@@ -11,6 +14,7 @@ class KeyRelationships extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = AppLocalizations.of(context)!;
     final relationships = _calculateKeyRelationships(appLocalizations);
+    if (relationships.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,7 +31,11 @@ class KeyRelationships extends StatelessWidget {
 
   List<_Relationship> _calculateKeyRelationships(AppLocalizations appLocalizations) {
     final relationships = <_Relationship>[];
-    final participants = replies.keys.toList();
+    final participants = {
+      ...replies.keys,
+      for (final targets in replies.values) ...targets.keys,
+    }.toList();
+    if (participants.length < 3) return relationships;
 
     for (int i = 0; i < participants.length; i++) {
       for (int j = i + 1; j < participants.length; j++) {
@@ -45,7 +53,17 @@ class KeyRelationships extends StatelessWidget {
         if (reciprocity > 0.8 && total > 10) {
           relationships.add(_Relationship(p1, p2, appLocalizations.key_relationships_strong_pair, reciprocity));
         } else if (reciprocity < 0.2 && total > 10) {
-          relationships.add(_Relationship(p1, p2, appLocalizations.key_relationships_monologue, reciprocity));
+          // The one who replies the most goes first, so the arrow shows the direction.
+          final (from, to) = p1ToP2 > p2ToP1 ? (p1, p2) : (p2, p1);
+          relationships.add(
+            _Relationship(
+              from,
+              to,
+              appLocalizations.key_relationships_monologue,
+              reciprocity,
+              oneWay: true,
+            ),
+          );
         }
       }
     }
@@ -65,7 +83,7 @@ class KeyRelationships extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 authorAvatar(relationship.p1),
-                const Icon(Icons.sync_alt),
+                Icon(relationship.oneWay ? Icons.arrow_forward : Icons.sync_alt),
                 authorAvatar(relationship.p2),
               ],
             ),
@@ -95,6 +113,13 @@ class _Relationship {
   final String p2;
   final String type;
   final double reciprocity;
+  final bool oneWay;
 
-  _Relationship(this.p1, this.p2, this.type, this.reciprocity);
+  _Relationship(
+    this.p1,
+    this.p2,
+    this.type,
+    this.reciprocity, {
+    this.oneWay = false,
+  });
 }

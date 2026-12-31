@@ -223,7 +223,8 @@ Una línea sin el formato de fecha-hora
       final analysis = participant.sentimentAnalysis;
       expect(analysis['Positive'], 1);
       expect(analysis['Negative'], 1);
-      expect(analysis['Neutral'], 2);
+      expect(analysis['Neutral'], 0);
+      expect(analysis['NoSignal'], 1, reason: 'el multimedia no cuenta');
     });
 
     test('emojiFrequency debe contar los emojis correctamente', () {

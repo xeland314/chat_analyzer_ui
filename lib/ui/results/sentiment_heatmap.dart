@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart';
 import 'chart_legend_item.dart';
 import '../../l10n/app_localizations.dart';
+import '../../src/analysis/message_metrics.dart';
 
 /// Mapa de calor para la tendencia de sentimiento por día.
 class SentimentHeatmap extends StatelessWidget {
@@ -35,14 +36,11 @@ class SentimentHeatmap extends StatelessWidget {
     }
 
     final sentimentCategoryPerDay = data.map((date, score) {
-      int category;
-      if (score > 0.05) {
-        category = positiveSentimentValue; // Positive
-      } else if (score < -0.05) {
-        category = negativeSentimentValue; // Negative
-      } else {
-        category = neutralSentimentValue; // Neutral
-      }
+      final category = switch (valenceSign(score)) {
+        1 => positiveSentimentValue,
+        -1 => negativeSentimentValue,
+        _ => neutralSentimentValue,
+      };
       return MapEntry(date, category);
     });
 
@@ -78,17 +76,21 @@ class SentimentHeatmap extends StatelessWidget {
                   neutralSentimentValue: Colors.grey,
                 },
                 onClick: (date) {
-                  final score = data[date] ?? 0.0;
-                  final category = sentimentCategoryPerDay[date] ?? 0;
-                  String sentimentText = category > 0
-                      ? appLocalizations.sentiment_heatmap_positive
-                      : category < 0
-                      ? appLocalizations.sentiment_heatmap_negative
-                      : appLocalizations.sentiment_heatmap_neutral;
+                  final score = data[date];
+                  if (score == null) return; // no signal that day
+                  final sentimentText = switch (valenceSign(score)) {
+                    1 => appLocalizations.sentiment_heatmap_positive,
+                    -1 => appLocalizations.sentiment_heatmap_negative,
+                    _ => appLocalizations.sentiment_heatmap_neutral,
+                  };
 
                   final snackBar = SnackBar(
                     content: Text(
-                      appLocalizations.sentiment_heatmap_snackbar_content(sentimentText, score.toStringAsFixed(2), date.toString().split(' ').first),
+                      appLocalizations.sentiment_heatmap_snackbar_content(
+                        date.toString().split(' ').first,
+                        score.toStringAsFixed(2),
+                        sentimentText,
+                      ),
                     ),
                     action: SnackBarAction(
                       label: appLocalizations.sentiment_heatmap_close_button,

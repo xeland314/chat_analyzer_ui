@@ -193,7 +193,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language_spanish => 'Spanish';
 
   @override
-  String get response_time_chart_title => 'Average Response Time';
+  String get response_time_chart_title => 'Typical Response Time';
+
+  @override
+  String get response_time_chart_description => 'Median: half of the replies arrive sooner. WhatsApp only stores minutes.';
+
+  @override
+  String get response_time_chart_under_a_minute => 'under 1 min';
+
+  @override
+  String conversations_summary(Object count, Object duration) {
+    return 'Conversations: $count. A new one is counted after a pause of more than $duration (estimated from this chat).';
+  }
 
   @override
   String get sentiment_bar_chart_title => 'Sentiment Analysis';
@@ -227,6 +238,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String sentiment_bar_chart_neutral_legend(Object count) {
     return '$count neutral';
   }
+
+  @override
+  String sentiment_bar_chart_no_signal_tooltip(Object percent) {
+    return 'No signal: $percent%';
+  }
+
+  @override
+  String sentiment_bar_chart_no_signal_legend(Object count) {
+    return '$count no signal';
+  }
+
+  @override
+  String get sentiment_bar_chart_description => 'No signal: messages without any known emotional word or emoji. The analysis is based on a dictionary and does not detect irony.';
+
+  @override
+  String get writing_style_title => 'Writing Style';
+
+  @override
+  String get writing_style_words_per_message => 'Words per message';
+
+  @override
+  String get writing_style_intensity => 'Intensity (exclamations, emojis, laughs, capitals)';
+
+  @override
+  String get writing_style_questions => 'Messages with questions';
+
+  @override
+  String get writing_style_ambivalence => 'Mix of positive and negative';
+
+  @override
+  String get writing_style_vocabulary => 'Different words out of 50';
 
   @override
   String sentiment_heatmap_title(Object year) {
@@ -277,16 +319,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equity_gauges_title => 'Participation Equity';
 
   @override
-  String get equity_gauges_speaking_equity => 'Speaking Equity';
+  String get equity_gauges_messages => 'Messages';
 
   @override
-  String get equity_gauges_listening_equity => 'Listening Equity';
+  String get equity_gauges_words => 'Words';
 
   @override
-  String get equity_gauges_description => '(0 = perfect equality, 1 = perfect inequality)';
+  String get equity_gauges_starts => 'Who starts conversations';
 
   @override
-  String get influence_podium_title => 'Influence Podium';
+  String get equity_gauges_description => '100% = everyone the same, 0% = one person does it all';
+
+  @override
+  String get reply_podium_title => 'Who Gets the Most Replies?';
+
+  @override
+  String reply_podium_value(Object percent, Object turns) {
+    return '$percent% of $turns';
+  }
+
+  @override
+  String get reply_podium_description => 'Turns that got a reply within the same conversation. Consecutive messages by one person are a single turn.';
 
   @override
   String get interactive_network_graph_title => 'Communication Network';
@@ -295,7 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get network_size_mode_label => 'Avatar Size:';
 
   @override
-  String get network_size_mode_influence => 'By Influence';
+  String get network_size_mode_activity => 'By Messages';
 
   @override
   String get network_size_mode_uniform => 'Uniform (20)';
@@ -304,10 +357,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get key_relationships_title => 'Key Relationships';
 
   @override
-  String get key_relationships_strong_pair => 'Strong Pair';
+  String get key_relationships_strong_pair => 'They reply to each other equally';
 
   @override
-  String get key_relationships_monologue => 'Monologue';
+  String get key_relationships_monologue => 'Mostly one way';
 
   @override
   String key_relationships_reciprocity(Object reciprocity) {
@@ -320,6 +373,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String top_transitions_view_description(Object maxTransitions, Object topCount) {
     return 'Top $topCount of $maxTransitions transitions';
+  }
+
+  @override
+  String top_transitions_view_value(Object count, Object percent) {
+    return '$count times ($percent% of their replies)';
   }
 
   @override

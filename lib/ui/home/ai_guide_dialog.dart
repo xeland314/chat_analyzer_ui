@@ -39,6 +39,7 @@ class _AiGuideDialogState extends State<AiGuideDialog> {
             ? 0
             : p.messageCountByHour.entries.reduce((a, b) => a.value >= b.value ? a : b).key,
         'messages_by_hour': List<int>.generate(24, (i) => (p.messageCountByHour[i] ?? 0).toInt()),
+        'style': p.style?.toMap(),
         'top_words': p.getMostCommonWords(10).map((e) => [e.key, e.value]).toList(),
         'top_emojis': p.getMostCommonEmojis(5).map((e) => [e.key, e.value]).toList(),
       };
@@ -60,12 +61,13 @@ class _AiGuideDialogState extends State<AiGuideDialog> {
     final topEmojis = globalEmojiFreq.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final topEmojisList = topEmojis.take(10).map((e) => [e.key, e.value]).toList();
 
-    final sentimentAgg = <String, int>{'positive': 0, 'negative': 0, 'neutral': 0};
+    final sentimentAgg = <String, int>{'positive': 0, 'negative': 0, 'neutral': 0, 'no_signal': 0};
     for (final p in widget.analysis.participants) {
       final s = p.sentimentAnalysis;
       sentimentAgg['positive'] = sentimentAgg['positive']! + ((s['Positive'] ?? 0) as num).toInt();
       sentimentAgg['negative'] = sentimentAgg['negative']! + ((s['Negative'] ?? 0) as num).toInt();
       sentimentAgg['neutral'] = sentimentAgg['neutral']! + ((s['Neutral'] ?? 0) as num).toInt();
+      sentimentAgg['no_signal'] = sentimentAgg['no_signal']! + (s['NoSignal'] ?? 0);
     }
 
     return {

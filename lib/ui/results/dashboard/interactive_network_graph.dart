@@ -1,16 +1,24 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_force_directed_graph/flutter_force_directed_graph.dart';
 import '../../chat/chat_avatar.dart';
-import '../../../src/analysis/pagerank.dart';
 import '../../../l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum SizeMode { uniform, influence }
+enum SizeMode { uniform, activity }
 
 class InteractiveNetworkGraph extends StatefulWidget {
   final Map<String, Map<String, int>> replies;
 
-  const InteractiveNetworkGraph({super.key, required this.replies});
+  /// Messages of every participant, including those who never reply.
+  final Map<String, int> messageCounts;
+
+  const InteractiveNetworkGraph({
+    super.key,
+    required this.replies,
+    required this.messageCounts,
+  });
 
   @override
   State<InteractiveNetworkGraph> createState() =>
@@ -21,43 +29,41 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
   String? _selectedNode;
   late ForceDirectedGraphController<String> _controller;
   final Map<String, Color> _edgeColors = {};
-  late Map<String, double> _nodeRadii;
 
   // Preference key and state for size mode
   static const _prefKeySizeMode = 'network_avatar_size_mode';
   SizeMode _sizeMode = SizeMode.uniform;
 
-  // Radios base calculadas por influencia (no escaladas por pantalla)
-  late Map<String, double> _influenceRadii;
+  // Radios base por número de mensajes (no escalados por pantalla)
+  late Map<String, double> _activityRadii;
+
+  /// Respuestas del par que más se responde.
+  late int _maxExchange;
+
+  /// Respuestas entre dos personas, en ambos sentidos.
+  int _exchange(String a, String b) =>
+      (widget.replies[a]?[b] ?? 0) + (widget.replies[b]?[a] ?? 0);
 
   @override
   void initState() {
     super.initState();
     _controller = ForceDirectedGraphController();
 
-    // 1. Calcular PageRank
-    final pageRanks = calculateWeightedPageRank(widget.replies);
-    final maxRank = pageRanks.values.reduce((a, b) => a > b ? a : b);
-    final minRank = pageRanks.values.reduce((a, b) => a < b ? a : b);
+    // Radio de cada nodo: el área es proporcional a sus mensajes.
+    final maxCount = widget.messageCounts.values.fold(1, math.max);
+    _activityRadii = widget.messageCounts.map(
+      (name, count) => MapEntry(name, 20 + 60 * math.sqrt(count / maxCount)),
+    );
 
-    // 2. Calcular radio base para cada nodo (entre 20 y 80) según PageRank
-    _influenceRadii = {};
-    _nodeRadii = {};
-    for (final participant in widget.replies.keys) {
-      final rank = pageRanks[participant] ?? 0;
-      double radiusBase;
-      if (maxRank == minRank) {
-        radiusBase = 50.0; // valor medio si todos son iguales
-      } else {
-        final normalized = (rank - minRank) / (maxRank - minRank);
-        radiusBase = 20.0 + normalized * 60.0; // 20→80
+    _maxExchange = 1;
+    for (final a in widget.replies.keys) {
+      for (final b in widget.replies[a]!.keys) {
+        _maxExchange = math.max(_maxExchange, _exchange(a, b));
       }
-      _influenceRadii[participant] = radiusBase;
-      _nodeRadii[participant] = radiusBase;
     }
 
     // Primero los nodos
-    for (final participant in widget.replies.keys) {
+    for (final participant in widget.messageCounts.keys) {
       _controller.addNode(participant);
     }
 
@@ -99,9 +105,11 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
   Future<void> _loadSizeMode() async {
     final prefs = await SharedPreferences.getInstance();
     final val = prefs.getString(_prefKeySizeMode);
+    if (!mounted) return;
     setState(() {
-      if (val == 'influence') {
-        _sizeMode = SizeMode.influence;
+      // 'influence' is the name used by older versions.
+      if (val == 'activity' || val == 'influence') {
+        _sizeMode = SizeMode.activity;
       } else {
         _sizeMode = SizeMode.uniform;
       }
@@ -110,12 +118,13 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
 
   Future<void> _saveSizeMode(SizeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefKeySizeMode, mode == SizeMode.influence ? 'influence' : 'uniform');
+    await prefs.setString(_prefKeySizeMode, mode == SizeMode.activity ? 'activity' : 'uniform');
   }
 
   @override
   Widget build(BuildContext context) {
     final appLocalizations = AppLocalizations.of(context)!;
+    if (widget.messageCounts.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -134,11 +143,11 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
               Text(appLocalizations.network_size_mode_label),
               ToggleButtons(
                 isSelected: [
-                  _sizeMode == SizeMode.influence,
+                  _sizeMode == SizeMode.activity,
                   _sizeMode == SizeMode.uniform,
                 ],
                 onPressed: (index) {
-                  final newMode = index == 0 ? SizeMode.influence : SizeMode.uniform;
+                  final newMode = index == 0 ? SizeMode.activity : SizeMode.uniform;
                   setState(() {
                     _sizeMode = newMode;
                   });
@@ -148,7 +157,7 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    child: Text(appLocalizations.network_size_mode_influence),
+                    child: Text(appLocalizations.network_size_mode_activity),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -178,7 +187,7 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
 
               final radius = _sizeMode == SizeMode.uniform
                   ? uniformSize
-                  : ((_influenceRadii[participant] ?? 20.0) * scaleFactor).clamp(10.0, 120.0);
+                  : ((_activityRadii[participant] ?? 20.0) * scaleFactor).clamp(10.0, 120.0);
 
               return GestureDetector(
                 onTap: () {
@@ -225,8 +234,7 @@ class _InteractiveNetworkGraphState extends State<InteractiveNetworkGraph> with 
             edgesBuilder: (context, a, b, distance) {
               final key = _getEdgeKey(a, b);
               final color = _edgeColors[key] ?? Colors.grey;
-              final count = widget.replies[a]?[b] ?? widget.replies[b]?[a] ?? 0;
-              final strokeWidth = (count / 2).clamp(0.5, 5.0);
+              final strokeWidth = 0.5 + 4.5 * _exchange(a, b) / _maxExchange;
 
               return Container(
                 width: distance,
