@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main.dart';
 import '../../src/settings/display_settings.dart';
+import '../common/log.dart';
 
 class DisplayOptionsDialog extends StatefulWidget {
   final double initialDisplayCount;
@@ -154,6 +155,18 @@ class _DisplayOptionsDialogState extends State<DisplayOptionsDialog> {
                   ),
                 );
               }).toList(),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.bug_report_outlined, size: 18),
+                label: Text(appLocalizations.home_action_logs),
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => const LogViewerDialog(),
+                ),
+              ),
             ),
           ],
         ),

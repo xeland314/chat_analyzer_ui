@@ -46,45 +46,15 @@
   "activity_heatmap_no_message_activity": "No hay actividad de mensajes para este año.",
   "activity_heatmap_messages_on_date": "{count} mensajes en {date}.",
   "activity_heatmap_close_button": "Cerrar",
-  "advanced_analysis_view_title": "Descubrimientos Ocultos",
-  "advanced_analysis_view_reply_matrix_title": "Matriz de Respuestas",
-  "advanced_analysis_view_reply_matrix_info": "Esta tabla muestra cuántas respuestas recibió cada participante de otros.",
-  "advanced_analysis_view_markov_chain_title": "Flujo de Conversación",
-  "advanced_analysis_view_markov_chain_info": "Qué tan probable es que una persona responda después de otra.",
-  "analysis_result_view_advanced_analysis_title": "Análisis Avanzado",
-  "analysis_result_view_view_advanced_analysis_button": "Ver Análisis Avanzado",
   "analysis_result_view_chat_analysis_report_filename": "reporte_analisis_chat",
-  "composite_affinity_view_title": "Conexiones Fuertes",
-  "composite_affinity_view_from_to": "Origen \\ Destino",
   "dashboard_view_title": "Resumen del Grupo",
-  "emitter_similarity_view_title": "Estilos de Comunicación Similares",
-  "emitter_similarity_view_participant_participant": "Participante \\ Participante",
   "frequency_list_view_no_data": "No se encontraron datos.",
   "hourly_activity_chart_title": "Horas más Activas",
   "hourly_activity_chart_hour": "{hour}h",
   "hourly_activity_chart_messages_tooltip": "{count} mensajes",
-  "markov_chain_view_matrix_copied_snackbar": "Matriz copiada al portapapeles (formato CSV/TSV)",
-  "markov_chain_view_title": "Cadena de Markov - Probabilidades de Transición",
-  "markov_chain_view_from_to": "Origen \\ Destino",
-  "markov_chain_view_copy_matrix_button": "Copiar Matriz de Transición",
-  "matrix_squared_view_title": "Influencia Indirecta Normalizada (M²)",
-  "matrix_squared_view_from_to": "Origen \\ Destino",
-    "markov_chain_view_export_matrix_button": "Exportar matriz de transición",
-    "@markov_chain_view_export_matrix_button": {
-      "description": "Etiqueta para exportar la matriz de transición a un archivo"
-    },
   "participant_stats_view_subtitle": "{messageCount} mensajes, {multimediaCount} archivos multimedia",
   "participant_stats_view_most_common_words": "Palabras más Comunes",
   "participant_stats_view_most_common_emojis": "Emojis más Comunes",
-  "receiver_similarity_view_title": "Roles Comunicacionales",
-  "receiver_similarity_view_participant_participant": "Participante \\ Participante",
-  "reply_matrix_table_copied_snackbar": "Tabla de respuestas copiada al portapapeles (formato TSV)",
-  "reply_matrix_table_replier_to": "Respondedor \\ A",
-  "reply_matrix_table_out_degree": "Mensajes enviados",
-  "reply_matrix_table_balance": "Balance (enviados - recibidos)",
-  "reply_matrix_table_title": "Quién Responde a Quién",
-  "reply_matrix_table_in_degree": "Mensajes recibidos",
-  "reply_matrix_table_copy_button": "Copiar Tabla de Respuestas",
   "display_options_dialog_language_selector_title": "Idioma",
   "language_english": "Inglés",
   "language_spanish": "Español",
@@ -122,20 +92,11 @@
   "key_relationships_strong_pair": "Par Fuerte",
   "key_relationships_monologue": "Monólogo",
   "key_relationships_reciprocity": "Reciprocidad: {reciprocity}",
-  "markov_simulation_view_button": "🔮 Simular conversación",
-  "markov_simulation_view_length": "Longitud: {length} mensajes",
-  "markov_simulation_view_no_simulation": "Aún no hay simulación generada",
-  "top_brokers_cards_title": "Top Brokers",
-  "top_brokers_cards_no_brokers_message": "No se encontraron brokers significativos en esta conversación. Esto sugiere que la comunicación es lineal (A -> B -> C) o dispersa, sin un único \"puente\" crucial que conecte a otros pares de usuarios.",
-  "top_brokers_cards_broker_score": "Puntuación de Broker: {score}",
-  "top_brokers_cards_broker_description": "Este usuario actúa como un puente clave entre otros participantes.",
   "top_transitions_view_title": "¿Quién responde a quién?",
   "top_transitions_view_description": "Top {topCount} de {maxTransitions} transiciones",
   "log_title": "Registro",
   "log_empty": "(vacío)",
-  "info_wrapper_info_button": "¿Qué significa esto?",
-  "export_button_label": "Exportar"
-  ,
+  "export_button_label": "Exportar",
   "export_csv": "Exportar como CSV",
   "@export_csv": {
     "description": "Etiqueta para exportar datos como CSV"
@@ -155,8 +116,7 @@
   "export_image": "Exportar Imagen",
   "@export_image": {
     "description": "Etiqueta para exportar el análisis como imagen"
-  }
-  ,
+  },
   "export_exported_to": "Exportado a: {path}",
   "@export_exported_to": {
     "description": "Mensaje mostrado cuando un archivo es exportado con su ruta",
@@ -185,8 +145,7 @@
   "export_no_data_provided": "No se proporcionaron datos estructurados para exportar.",
   "@export_no_data_provided": {
     "description": "Mensaje mostrado cuando el usuario intenta exportar sin datos estructurados"
-  }
-  ,
+  },
   "open_folder_action": "Abrir carpeta",
   "@open_folder_action": {
     "description": "Etiqueta para la acción de abrir la carpeta que contiene el archivo exportado"
@@ -198,7 +157,9 @@
   "share_exported_text": "Exportado {file}",
   "@share_exported_text": {
     "description": "Texto para compartir cuando se exporta un archivo",
-    "placeholders": { "file": {} }
+    "placeholders": {
+      "file": {}
+    }
   },
   "unsupported_file_title": "Archivo no soportado",
   "@unsupported_file_title": {
@@ -211,5 +172,22 @@
   "unsupported_file_action": "OK",
   "@unsupported_file_action": {
     "description": "Botón para cerrar el diálogo de archivo no soportado"
-  }
+  },
+  "home_try_sample_chat": "Probar con un chat de ejemplo",
+  "log_copy_button": "Copiar",
+  "log_copied": "Registro copiado al portapapeles",
+  "log_clear_button": "Limpiar",
+  "ai_summary_title": "Resumen para IA",
+  "ai_summary_description": "Copia un resumen del análisis y pégalo en tu asistente de IA junto con una de estas preguntas. Incluye los nombres de los participantes, palabras y emojis frecuentes y estadísticas, pero no los mensajes.",
+  "ai_summary_prompts_title": "Preguntas sugeridas",
+  "ai_summary_copy_prompt": "Copiar pregunta",
+  "ai_summary_prompt_copied": "Pregunta copiada",
+  "ai_summary_copy_button": "Copiar resumen",
+  "ai_summary_copied": "Resumen copiado al portapapeles",
+  "ai_prompt_summary_title": "Resumen general",
+  "ai_prompt_summary_text": "Con estas estadísticas del chat, resume en 3 o 4 frases qué tan activo es y quiénes participan más.",
+  "ai_prompt_topics_title": "Temas",
+  "ai_prompt_topics_text": "A partir de las palabras más frecuentes, ¿de qué temas parece tratar este chat?",
+  "ai_prompt_dynamics_title": "Dinámica del grupo",
+  "ai_prompt_dynamics_text": "Compara a los participantes: ¿quién escribe más, a qué horas y qué palabras o emojis distinguen a cada uno?"
 }

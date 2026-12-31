@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -13,7 +12,6 @@ import '../home/analysis_view.dart';
 import '../common/log.dart';
 import '../home/display_options_dialog.dart';
 import '../../l10n/app_localizations.dart';
-import '../home/ai_guide_dialog.dart';
 
 // --- Helper ---
 Future<ChatAnalysis> _analyzeInIsolate(Map<String, String> args) async {
@@ -109,28 +107,29 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _pickAndAnalyzeFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['txt', 'zip'],
     );
 
-    if (result != null && result.files.single.path != null) {
-      final path = result.files.single.path!;
-      final lower = path.toLowerCase();
-      if (lower.endsWith('.zip')) {
-        try {
-          final content = await extractFirstTxtFromZip(File(path));
-          await _processChatContent(content);
-        } on ZipInvalidException catch (ze) {
-          Log.add('Invalid zip: ${ze.message}');
-          _showUnsupportedFileDialog();
-        }
-      } else {
-        final file = File(path);
-        final content = await file.readAsString();
-        await _processChatContent(content);
-      }
+    if (result != null) {
+      await _analyzeFile(result.name, result.readAsBytes);
     }
+  }
+
+  Future<void> _analyzeFile(
+    String name,
+    Future<Uint8List> Function() readBytes,
+  ) async {
+    final String content;
+    try {
+      content = readChatFile(name, await readBytes());
+    } catch (e) {
+      Log.add('Could not read $name: $e');
+      if (mounted) _showUnsupportedFileDialog();
+      return;
+    }
+    await _processChatContent(content);
   }
 
   void _resetAnalysis() {
@@ -180,13 +179,6 @@ class _HomePageState extends State<HomePage> {
         actions: [
           if (_analysis != null)
             IconButton(
-              icon: const Icon(Icons.description),
-              onPressed: _openAiGuide,
-              tooltip: 'AI Guide',
-              color: Colors.white,
-            ),
-          if (_analysis != null)
-            IconButton(
               icon: const Icon(Icons.chat),
               onPressed: _viewFullChat,
               tooltip: appLocalizations.home_action_tooltip,
@@ -205,36 +197,13 @@ class _HomePageState extends State<HomePage> {
               tooltip: appLocalizations.home_action_reset,
               color: Colors.white,
             ),
-          IconButton(
-            icon: const Icon(Icons.bug_report),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => const LogViewerDialog(),
-              );
-            },
-            tooltip: appLocalizations.home_action_logs,
-            color: Colors.white,
-          ),
         ],
       ),
       body: DropTarget(
         onDragDone: (details) async {
           if (details.files.isNotEmpty) {
             final file = details.files.first;
-            try {
-              final path = file.path;
-              if (path.isNotEmpty && path.toLowerCase().endsWith('.zip')) {
-                final content = await extractFirstTxtFromZip(File(path));
-                await _processChatContent(content);
-              } else {
-                final content = await file.readAsString();
-                await _processChatContent(content);
-              }
-            } on ZipInvalidException catch (ze) {
-              Log.add('Invalid zip on drop: ${ze.message}');
-              _showUnsupportedFileDialog();
-            }
+            await _analyzeFile(file.name, file.readAsBytes);
           }
         },
         onDragEntered: (details) => setState(() => _isDragging = true),
@@ -257,7 +226,7 @@ class _HomePageState extends State<HomePage> {
       floatingActionButton: _analysis == null
           ? FloatingActionButton.extended(
               onPressed: _loadSampleChat,
-              label: const Text('Probar chat de prueba'),
+              label: Text(appLocalizations.home_try_sample_chat),
               icon: const Icon(Icons.play_arrow),
             )
           : null,
@@ -279,13 +248,5 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  Future<void> _openAiGuide() async {
-    if (_analysis == null) return;
-    showDialog(
-      context: context,
-      builder: (context) => AiGuideDialog(analysis: _analysis!),
-    );
   }
 }

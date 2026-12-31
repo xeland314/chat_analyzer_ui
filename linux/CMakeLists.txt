@@ -7,7 +7,9 @@ project(runner LANGUAGES CXX)
 set(BINARY_NAME "chat_analyzer_ui")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.xeland314.chat_analyzer_ui")
+# It must match the installed .desktop file name (and its StartupWMClass), or
+# desktops cannot show the application's name and icon for the running window.
+set(APPLICATION_ID "io.xeland314.chat_analyzer_ui")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

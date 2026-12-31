@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 class ZipInvalidException implements Exception {
@@ -9,11 +9,28 @@ class ZipInvalidException implements Exception {
   String toString() => 'ZipInvalidException: $message';
 }
 
+/// Returns the chat text of an exported file, given its [name] and [bytes].
+///
+/// Works on bytes instead of paths because browsers have no file system.
+/// Throws [ZipInvalidException] if a ZIP file has no usable chat inside.
+String readChatFile(String name, Uint8List bytes) =>
+    name.toLowerCase().endsWith('.zip')
+    ? extractFirstTxtFromZip(bytes)
+    : _decodeText(bytes);
+
+String _decodeText(List<int> bytes) {
+  try {
+    return utf8.decode(bytes);
+  } on FormatException {
+    // fallback to latin1 if utf8 fails
+    return latin1.decode(bytes);
+  }
+}
+
 /// Extracts the first .txt file contents from a ZIP file.
 /// Throws [ZipInvalidException] if more than 10 nested zip files are found
 /// or if no .txt file is present.
-Future<String> extractFirstTxtFromZip(File zipFile) async {
-  final bytes = await zipFile.readAsBytes();
+String extractFirstTxtFromZip(Uint8List bytes) {
   final archive = ZipDecoder().decodeBytes(bytes);
 
   int innerZipCount = 0;
@@ -36,11 +53,5 @@ Future<String> extractFirstTxtFromZip(File zipFile) async {
     throw ZipInvalidException('ZIP inválido: no contiene archivos .txt');
   }
 
-  final contentBytes = txtEntry.content as List<int>;
-  try {
-    return utf8.decode(contentBytes);
-  } catch (e) {
-    // fallback to latin1 if utf8 fails
-    return latin1.decode(contentBytes);
-  }
+  return _decodeText(txtEntry.content);
 }

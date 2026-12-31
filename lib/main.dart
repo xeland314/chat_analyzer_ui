@@ -71,7 +71,9 @@ class _ChatAnalyzerAppState extends State<ChatAnalyzerApp> {
         final lower = persistedFile.path.toLowerCase();
         if (lower.endsWith('.zip')) {
           try {
-            final content = await extractFirstTxtFromZip(persistedFile);
+            final content = extractFirstTxtFromZip(
+              await persistedFile.readAsBytes(),
+            );
             Log.add('📄 Extracted .txt length: ${content.length}');
             if (!mounted) return;
             setState(() => _sharedText = content);
@@ -122,8 +124,10 @@ class _ChatAnalyzerAppState extends State<ChatAnalyzerApp> {
     _locale =
         PlatformDispatcher.instance.locale; // Initialize with system locale
 
-    if (defaultTargetPlatform != TargetPlatform.android &&
-        defaultTargetPlatform != TargetPlatform.iOS) {
+    // Mobile browsers also report android/iOS here, but cannot receive intents.
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
       return;
     }
 

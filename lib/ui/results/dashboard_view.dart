@@ -3,10 +3,8 @@ import '../../src/models/chat_analysis.dart';
 import '../../src/analysis/matrix_operations.dart';
 import 'dashboard/equity_gauges.dart';
 import 'dashboard/influence_podium.dart';
-import 'dashboard/top_brokers_cards.dart';
 import 'dashboard/key_relationships.dart';
 import 'dashboard/top_transitions_view.dart';
-import 'dashboard/markov_simulation_view.dart';
 import 'dashboard/interactive_network_graph.dart';
 import 'response_time_chart.dart';
 import 'starters_enders_view.dart';
@@ -61,13 +59,9 @@ class DashboardView extends StatelessWidget {
         const SizedBox(height: 24),
         InfluencePodium(replies: replies),
         const SizedBox(height: 24),
-        TopBrokersCards(replies: replies),
-        const SizedBox(height: 24),
         KeyRelationships(replies: replies),
         const SizedBox(height: 24),
         TopTransitionsView(transitionMatrix: normalizeMatrix(replies)),
-        const SizedBox(height: 24),
-        MarkovSimulationView(transitionMatrix: normalizeMatrix(replies)),
       ],
     );
   }

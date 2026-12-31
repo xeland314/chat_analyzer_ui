@@ -2,6 +2,7 @@
 set -e
 
 APP_NAME="ChatAnalyzer"
+DISPLAY_NAME="Chat Analyzer"
 EXECUTABLE_NAME="chat_analyzer_ui"
 BUILD_DIR="build/linux/x64/release/bundle"
 APPDIR="$APP_NAME.AppDir"
@@ -52,7 +53,7 @@ else
     export MESA_GLSL_VERSION_OVERRIDE=330
 
     # Ahora Zenity usará llvmpipe y no dará errores de contexto GL
-    TITLE="ChatAnalyzer - Modo Compatibilidad"
+    TITLE="$DISPLAY_NAME - Modo Compatibilidad"
     MSG="Tu hardware antiguo no soporta OpenGL 3.3 de forma nativa.\nIniciando con renderizado por software (CPU)..."
 
     if command -v zenity >/dev/null; then
@@ -63,7 +64,7 @@ else
     
     # Alternativa ultra-ligera si Zenity molesta mucho:
     if command -v notify-send >/dev/null; then
-        notify-send "ChatAnalyzer" "Iniciando en modo compatibilidad" -i "$ICON_BASE_NAME"
+        notify-send "$DISPLAY_NAME" "Iniciando en modo compatibilidad" -i "$ICON_BASE_NAME"
     fi
 
     # Ejecutar la app (ya con el entorno de software configurado)
@@ -73,14 +74,8 @@ EOF
 chmod +x "$APPDIR/AppRun"
 
 # 5️⃣ Desktop file y 6️⃣ Generar AppImage (Igual que antes)
-cat >"$APPDIR/$APP_NAME.desktop" <<EOF
-[Desktop Entry]
-Name=$APP_NAME
-Exec=$EXECUTABLE_NAME
-Icon=$ICON_BASE_NAME
-Type=Application
-Categories=Utility;
-StartupWMClass=ChatAnalyzer
-EOF
+# AppImage exige que Exec sea el binario incluido en usr/bin.
+sed "s/^Exec=.*/Exec=$EXECUTABLE_NAME/" "$ICON_BASE_NAME.desktop" \
+  >"$APPDIR/$ICON_BASE_NAME.desktop"
 
-appimagetool "$APPDIR"
+appimagetool "$APPDIR" "$APP_NAME-x86_64.AppImage"

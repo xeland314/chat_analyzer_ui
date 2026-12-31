@@ -7,12 +7,24 @@ import 'package:flutter/rendering.dart';
 import 'package:toon_format/toon_format.dart' as toon;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/log.dart';
 
 class ExportService {
+  /// Browsers have no file system access: hand the file over as a download.
+  static Future<void> _downloadInBrowser(
+    String fileName,
+    Uint8List bytes,
+    String mimeType,
+  ) => FilePicker.saveFile(
+    fileName: fileName,
+    bytes: bytes,
+    mimeType: mimeType,
+  );
+
   static Future<void> exportAndShareWidget(
     GlobalKey repaintBoundaryKey,
     String watermarkText,
@@ -79,20 +91,18 @@ class ExportService {
       final Uint8List watermarkedPngBytes = watermarkedByteData!.buffer
           .asUint8List();
 
-      if (kIsWeb ||
-          Platform.isLinux ||
-          Platform.isWindows ||
-          Platform.isMacOS) {
-        // For desktop and web, save to a user-friendly directory
-        Directory? outputDirectory;
-        if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
-          outputDirectory = await getDownloadsDirectory();
-        } else if (kIsWeb) {
-          // For web, a direct download is usually triggered by the browser
-          // This part might need a different approach for web downloads
-          // For now, we'll just save to temp and let the browser handle it if possible
-          outputDirectory = await getTemporaryDirectory();
-        }
+      if (kIsWeb) {
+        await _downloadInBrowser(
+          '$fileName.png',
+          watermarkedPngBytes,
+          'image/png',
+        );
+        messenger.showSnackBar(
+          SnackBar(content: Text(loc.export_saved_image('$fileName.png'))),
+        );
+      } else if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
+        // On desktop, save to a user-friendly directory
+        final outputDirectory = await getDownloadsDirectory();
 
         if (outputDirectory != null) {
           final filePath = '${outputDirectory.path}/$fileName.png';
@@ -102,19 +112,10 @@ class ExportService {
           messenger.showSnackBar(
             SnackBar(
               content: Text(loc.export_saved_image(filePath)),
-              action:
-                  (Platform.isLinux || Platform.isWindows || Platform.isMacOS)
-                  ? SnackBarAction(
-                      label: loc.open_folder_action,
-                      onPressed: () {
-                        if (outputDirectory != null) {
-                          launchUrl(
-                            Uri.file(outputDirectory.path),
-                          );
-                        }
-                      },
-                    )
-                  : null,
+              action: SnackBarAction(
+                label: loc.open_folder_action,
+                onPressed: () => launchUrl(Uri.file(outputDirectory.path)),
+              ),
             ),
           );
         } else {
@@ -206,11 +207,14 @@ class ExportService {
 
       final bytes = utf8.encode(content);
 
-      // Save to Downloads on desktop, or temp + share on mobile
-      if (kIsWeb ||
-          Platform.isLinux ||
-          Platform.isWindows ||
-          Platform.isMacOS) {
+      // Download on web, save to Downloads on desktop, or temp + share on mobile
+      if (kIsWeb) {
+        final name = '$fileNameWithoutExt.$ext';
+        await _downloadInBrowser(name, bytes, 'application/octet-stream');
+        messenger.showSnackBar(
+          SnackBar(content: Text(loc.export_exported_to(name))),
+        );
+      } else if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
         final outputDirectory = await getDownloadsDirectory();
         final dir = outputDirectory ?? await getTemporaryDirectory();
         final path = '${dir.path}/$fileNameWithoutExt.$ext';
@@ -235,85 +239,6 @@ class ExportService {
       }
     } catch (e) {
       Log.add('Error exporting data: $e');
-      messenger.showSnackBar(
-        SnackBar(content: Text(loc.export_error_exporting(e.toString()))),
-      );
-    }
-  }
-
-  /// Encode a data map to a TOON string. Returns the encoded TOON text.
-  /// Falls back to a minimal TOON wrapper around YAML if the encoder isn't available.
-  static Future<String> toToonString(Map<String, dynamic> data) async {
-    try {
-      // Use the toon encoder if available
-      return toon.encode(data);
-    } catch (e) {
-      // Fallback: wrap YAML body with a simple TOON header
-      final yamlBody = json2yaml(data);
-      return 'TOON v1\n---\n$yamlBody';
-    }
-  }
-
-  /// Export a square transition matrix (Map<from, Map<to, value>>) to TSV or CSV.
-  /// Saves to Downloads on desktop or shares on mobile. Uses localization for messages.
-  static Future<void> exportMatrix(
-    Map<String, Map<String, double>> matrix,
-    String fileNameWithoutExt,
-    BuildContext context, {
-    String delimiter = '\t',
-  }) async {
-    final loc = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final participants = matrix.keys.toList()..sort();
-
-      final buffer = StringBuffer();
-      // Header
-      buffer.write('${loc.markov_chain_view_from_to}$delimiter');
-      buffer.writeln(participants.join(delimiter));
-
-      for (final p1 in participants) {
-        buffer.write('$p1$delimiter');
-        for (final p2 in participants) {
-          final val = matrix[p1]?[p2] ?? 0.0;
-          buffer.write(val.toStringAsFixed(3));
-          buffer.write(delimiter);
-        }
-        buffer.writeln();
-      }
-
-      final content = buffer.toString();
-      final bytes = utf8.encode(content);
-
-      final ext = delimiter == '\t' ? 'tsv' : 'csv';
-
-      if (kIsWeb ||
-          Platform.isLinux ||
-          Platform.isWindows ||
-          Platform.isMacOS) {
-        final outputDirectory = await getDownloadsDirectory();
-        final dir = outputDirectory ?? await getTemporaryDirectory();
-        final path = '${dir.path}/$fileNameWithoutExt.$ext';
-        final file = File(path);
-        await file.writeAsBytes(bytes);
-        messenger.showSnackBar(
-          SnackBar(content: Text(loc.export_exported_to(path))),
-        );
-      } else {
-        final dir = await getTemporaryDirectory();
-        final path = '${dir.path}/$fileNameWithoutExt.$ext';
-        final file = File(path);
-        await file.writeAsBytes(bytes);
-        await SharePlus.instance.share(
-          ShareParams(
-            text: loc.share_exported_text('$fileNameWithoutExt.$ext'),
-
-            files: [XFile(path)],
-          ),
-        );
-      }
-    } catch (e) {
-      Log.add('Error exporting matrix: $e');
       messenger.showSnackBar(
         SnackBar(content: Text(loc.export_error_exporting(e.toString()))),
       );

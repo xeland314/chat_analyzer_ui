@@ -1,27 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../src/models/chat_analysis.dart';
 import 'dashboard_view.dart';
-import 'advanced_analysis_view.dart';
+import '../home/ai_guide_dialog.dart';
 import '../exports/export_button.dart';
 import '../../l10n/app_localizations.dart';
-
-class AdvancedAnalysisPage extends StatelessWidget {
-  final ChatAnalysis analysis;
-
-  const AdvancedAnalysisPage({super.key, required this.analysis});
-
-  @override
-  Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(appLocalizations.analysis_result_view_advanced_analysis_title)),
-      body: ListView(
-        padding: const EdgeInsets.all(16.0),
-        children: [AdvancedAnalysisView(analysis: analysis)],
-      ),
-    );
-  }
-}
 
 class AnalysisResultView extends StatelessWidget {
   final ChatAnalysis analysis;
@@ -51,19 +33,6 @@ class AnalysisResultView extends StatelessWidget {
                 displayCount: displayCount,
                 ignoredWords: ignoredWords,
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          AdvancedAnalysisPage(analysis: analysis),
-                    ),
-                  );
-                },
-                child: Text(appLocalizations.analysis_result_view_view_advanced_analysis_button),
-              ),
             ],
           ),
         ),
@@ -72,6 +41,10 @@ class AnalysisResultView extends StatelessWidget {
         repaintBoundaryKey: _analysisViewKey,
         fileName: appLocalizations.analysis_result_view_chat_analysis_report_filename,
         dataMap: analysis.toMap(),
+        onAiSummary: () => showDialog(
+          context: context,
+          builder: (_) => AiGuideDialog(analysis: analysis),
+        ),
       ),
     );
   }

@@ -128,7 +128,7 @@ abstract class AppLocalizations {
   /// No description provided for @initial_view_message_1.
   ///
   /// In en, this message translates to:
-  /// **'Drag and drop your .txt file here'**
+  /// **'Drag and drop your .txt or .zip file here'**
   String get initial_view_message_1;
 
   /// No description provided for @initial_view_message_2.
@@ -140,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @initial_view_message_3.
   ///
   /// In en, this message translates to:
-  /// **'Load chat file (.txt)'**
+  /// **'Load chat file (.txt, .zip)'**
   String get initial_view_message_3;
 
   /// No description provided for @initial_view_credits_button.
@@ -371,83 +371,17 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get activity_heatmap_close_button;
 
-  /// No description provided for @advanced_analysis_view_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden Insights'**
-  String get advanced_analysis_view_title;
-
-  /// No description provided for @advanced_analysis_view_reply_matrix_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply Matrix'**
-  String get advanced_analysis_view_reply_matrix_title;
-
-  /// No description provided for @advanced_analysis_view_reply_matrix_info.
-  ///
-  /// In en, this message translates to:
-  /// **'This table shows how many replies each participant received from others.'**
-  String get advanced_analysis_view_reply_matrix_info;
-
-  /// No description provided for @advanced_analysis_view_markov_chain_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Conversation Flow'**
-  String get advanced_analysis_view_markov_chain_title;
-
-  /// No description provided for @advanced_analysis_view_markov_chain_info.
-  ///
-  /// In en, this message translates to:
-  /// **'How likely it is for one person to reply after another.'**
-  String get advanced_analysis_view_markov_chain_info;
-
-  /// No description provided for @analysis_result_view_advanced_analysis_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced Analysis'**
-  String get analysis_result_view_advanced_analysis_title;
-
-  /// No description provided for @analysis_result_view_view_advanced_analysis_button.
-  ///
-  /// In en, this message translates to:
-  /// **'View Advanced Analysis'**
-  String get analysis_result_view_view_advanced_analysis_button;
-
   /// No description provided for @analysis_result_view_chat_analysis_report_filename.
   ///
   /// In en, this message translates to:
   /// **'chat_analysis_report'**
   String get analysis_result_view_chat_analysis_report_filename;
 
-  /// No description provided for @composite_affinity_view_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Strong Connections'**
-  String get composite_affinity_view_title;
-
-  /// No description provided for @composite_affinity_view_from_to.
-  ///
-  /// In en, this message translates to:
-  /// **'From \\ To'**
-  String get composite_affinity_view_from_to;
-
   /// No description provided for @dashboard_view_title.
   ///
   /// In en, this message translates to:
   /// **'Group Summary'**
   String get dashboard_view_title;
-
-  /// No description provided for @emitter_similarity_view_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Similar Communication Styles'**
-  String get emitter_similarity_view_title;
-
-  /// No description provided for @emitter_similarity_view_participant_participant.
-  ///
-  /// In en, this message translates to:
-  /// **'Participant \\ Participant'**
-  String get emitter_similarity_view_participant_participant;
 
   /// No description provided for @frequency_list_view_no_data.
   ///
@@ -473,48 +407,6 @@ abstract class AppLocalizations {
   /// **'{count} messages'**
   String hourly_activity_chart_messages_tooltip(Object count);
 
-  /// No description provided for @markov_chain_view_matrix_copied_snackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Matrix copied to clipboard (CSV/TSV format)'**
-  String get markov_chain_view_matrix_copied_snackbar;
-
-  /// No description provided for @markov_chain_view_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Markov Chain - Transition Probabilities'**
-  String get markov_chain_view_title;
-
-  /// No description provided for @markov_chain_view_from_to.
-  ///
-  /// In en, this message translates to:
-  /// **'From \\ To'**
-  String get markov_chain_view_from_to;
-
-  /// No description provided for @markov_chain_view_copy_matrix_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy Transition Matrix'**
-  String get markov_chain_view_copy_matrix_button;
-
-  /// Label for exporting the transition matrix to a file
-  ///
-  /// In en, this message translates to:
-  /// **'Export Transition Matrix'**
-  String get markov_chain_view_export_matrix_button;
-
-  /// No description provided for @matrix_squared_view_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Normalized Indirect Influence (M²)'**
-  String get matrix_squared_view_title;
-
-  /// No description provided for @matrix_squared_view_from_to.
-  ///
-  /// In en, this message translates to:
-  /// **'From \\ To'**
-  String get matrix_squared_view_from_to;
-
   /// No description provided for @participant_stats_view_subtitle.
   ///
   /// In en, this message translates to:
@@ -532,60 +424,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Most Common Emojis'**
   String get participant_stats_view_most_common_emojis;
-
-  /// No description provided for @receiver_similarity_view_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Similar Communication Roles'**
-  String get receiver_similarity_view_title;
-
-  /// No description provided for @receiver_similarity_view_participant_participant.
-  ///
-  /// In en, this message translates to:
-  /// **'Participant \\ Participant'**
-  String get receiver_similarity_view_participant_participant;
-
-  /// No description provided for @reply_matrix_table_copied_snackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply table copied to clipboard (TSV format)'**
-  String get reply_matrix_table_copied_snackbar;
-
-  /// No description provided for @reply_matrix_table_replier_to.
-  ///
-  /// In en, this message translates to:
-  /// **'Replier \\ To'**
-  String get reply_matrix_table_replier_to;
-
-  /// No description provided for @reply_matrix_table_out_degree.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages sent'**
-  String get reply_matrix_table_out_degree;
-
-  /// No description provided for @reply_matrix_table_balance.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance (sent - received)'**
-  String get reply_matrix_table_balance;
-
-  /// No description provided for @reply_matrix_table_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Who Replies to Whom'**
-  String get reply_matrix_table_title;
-
-  /// No description provided for @reply_matrix_table_in_degree.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages received'**
-  String get reply_matrix_table_in_degree;
-
-  /// No description provided for @reply_matrix_table_copy_button.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy Reply Table'**
-  String get reply_matrix_table_copy_button;
 
   /// No description provided for @display_options_dialog_language_selector_title.
   ///
@@ -809,48 +647,6 @@ abstract class AppLocalizations {
   /// **'Reciprocity: {reciprocity}'**
   String key_relationships_reciprocity(Object reciprocity);
 
-  /// No description provided for @markov_simulation_view_button.
-  ///
-  /// In en, this message translates to:
-  /// **'🔮 Simulate conversation'**
-  String get markov_simulation_view_button;
-
-  /// No description provided for @markov_simulation_view_length.
-  ///
-  /// In en, this message translates to:
-  /// **'Length: {length} messages'**
-  String markov_simulation_view_length(Object length);
-
-  /// No description provided for @markov_simulation_view_no_simulation.
-  ///
-  /// In en, this message translates to:
-  /// **'No simulation generated yet'**
-  String get markov_simulation_view_no_simulation;
-
-  /// No description provided for @top_brokers_cards_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Top Brokers'**
-  String get top_brokers_cards_title;
-
-  /// No description provided for @top_brokers_cards_no_brokers_message.
-  ///
-  /// In en, this message translates to:
-  /// **'No significant brokers found in this conversation. This suggests that communication is linear (A -> B -> C) or dispersed, without a single crucial \"bridge\" connecting other pairs of users.'**
-  String get top_brokers_cards_no_brokers_message;
-
-  /// No description provided for @top_brokers_cards_broker_score.
-  ///
-  /// In en, this message translates to:
-  /// **'Broker Score: {score}'**
-  String top_brokers_cards_broker_score(Object score);
-
-  /// No description provided for @top_brokers_cards_broker_description.
-  ///
-  /// In en, this message translates to:
-  /// **'This user acts as a key bridge between other participants.'**
-  String get top_brokers_cards_broker_description;
-
   /// No description provided for @top_transitions_view_title.
   ///
   /// In en, this message translates to:
@@ -874,12 +670,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'(empty)'**
   String get log_empty;
-
-  /// No description provided for @info_wrapper_info_button.
-  ///
-  /// In en, this message translates to:
-  /// **'What does this mean?'**
-  String get info_wrapper_info_button;
 
   /// No description provided for @export_button_label.
   ///
@@ -982,6 +772,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get unsupported_file_action;
+
+  /// No description provided for @home_try_sample_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a sample chat'**
+  String get home_try_sample_chat;
+
+  /// No description provided for @log_copy_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get log_copy_button;
+
+  /// No description provided for @log_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs copied to clipboard'**
+  String get log_copied;
+
+  /// No description provided for @log_clear_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get log_clear_button;
+
+  /// No description provided for @ai_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary for AI'**
+  String get ai_summary_title;
+
+  /// No description provided for @ai_summary_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a summary of the analysis and paste it into your AI assistant along with one of these questions. It includes participant names, frequent words and emojis, and statistics, but not the messages.'**
+  String get ai_summary_description;
+
+  /// No description provided for @ai_summary_prompts_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested questions'**
+  String get ai_summary_prompts_title;
+
+  /// No description provided for @ai_summary_copy_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy question'**
+  String get ai_summary_copy_prompt;
+
+  /// No description provided for @ai_summary_prompt_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Question copied'**
+  String get ai_summary_prompt_copied;
+
+  /// No description provided for @ai_summary_copy_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy summary'**
+  String get ai_summary_copy_button;
+
+  /// No description provided for @ai_summary_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary copied to clipboard'**
+  String get ai_summary_copied;
+
+  /// No description provided for @ai_prompt_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'General summary'**
+  String get ai_prompt_summary_title;
+
+  /// No description provided for @ai_prompt_summary_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Using these chat statistics, summarize in 3 or 4 sentences how active the chat is and who takes part the most.'**
+  String get ai_prompt_summary_text;
+
+  /// No description provided for @ai_prompt_topics_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get ai_prompt_topics_title;
+
+  /// No description provided for @ai_prompt_topics_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the most frequent words, what topics does this chat seem to be about?'**
+  String get ai_prompt_topics_text;
+
+  /// No description provided for @ai_prompt_dynamics_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Group dynamics'**
+  String get ai_prompt_dynamics_title;
+
+  /// No description provided for @ai_prompt_dynamics_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the participants: who writes the most, at what times, and what words or emojis set each one apart?'**
+  String get ai_prompt_dynamics_text;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

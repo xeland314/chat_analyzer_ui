@@ -1,8 +1,14 @@
 [Desktop Entry]
 Type=Application
-Name=Chat Analyzer UI
-Comment=Analyze chat conversations with AI-powered sentiment analysis
-Exec=chat_analyzer_ui
+Name=Chat Analyzer
+GenericName=Chat statistics
+GenericName[es]=Estadísticas de chats
+Comment=Analyze your exported WhatsApp chats
+Comment[es]=Analiza tus chats exportados de WhatsApp
+Exec=chatanalyzer
 Icon=io.xeland314.chat_analyzer_ui
-Categories=Office;Utility;
+Categories=Utility;
+Keywords=whatsapp;chat;statistics;
 Terminal=false
+StartupNotify=true
+StartupWMClass=io.xeland314.chat_analyzer_ui
