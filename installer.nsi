@@ -4,7 +4,7 @@
 
 ; Configuración del Producto
 !define PRODUCT_NAME "Chat Analyzer"
-!define PRODUCT_VERSION "1.1.0"
+!define PRODUCT_VERSION "1.2.0"
 !define PRODUCT_PUBLISHER "Christopher Villamarín - @xeland314"
 !define PRODUCT_WEB_SITE "https://xeland314.github.io"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\chat_analyzer_ui.exe"

@@ -1,7 +1,7 @@
 name: chatanalyzer
 base: core22 # Basado en Ubuntu 22.04
 title: Chat Analyzer
-version: '1.1.0'
+version: '1.2.0'
 summary: Analizador de chats hecho en Flutter
 description: |
   Analizador de chats con soporte para hardware antiguo 
