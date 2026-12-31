@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -113,23 +112,24 @@ class _HomePageState extends State<HomePage> {
       allowedExtensions: ['txt', 'zip'],
     );
 
-    final path = result?.path;
-    if (path != null) {
-      final lower = path.toLowerCase();
-      if (lower.endsWith('.zip')) {
-        try {
-          final content = await extractFirstTxtFromZip(File(path));
-          await _processChatContent(content);
-        } on ZipInvalidException catch (ze) {
-          Log.add('Invalid zip: ${ze.message}');
-          _showUnsupportedFileDialog();
-        }
-      } else {
-        final file = File(path);
-        final content = await file.readAsString();
-        await _processChatContent(content);
-      }
+    if (result != null) {
+      await _analyzeFile(result.name, result.readAsBytes);
     }
+  }
+
+  Future<void> _analyzeFile(
+    String name,
+    Future<Uint8List> Function() readBytes,
+  ) async {
+    final String content;
+    try {
+      content = readChatFile(name, await readBytes());
+    } catch (e) {
+      Log.add('Could not read $name: $e');
+      if (mounted) _showUnsupportedFileDialog();
+      return;
+    }
+    await _processChatContent(content);
   }
 
   void _resetAnalysis() {
@@ -203,19 +203,7 @@ class _HomePageState extends State<HomePage> {
         onDragDone: (details) async {
           if (details.files.isNotEmpty) {
             final file = details.files.first;
-            try {
-              final path = file.path;
-              if (path.isNotEmpty && path.toLowerCase().endsWith('.zip')) {
-                final content = await extractFirstTxtFromZip(File(path));
-                await _processChatContent(content);
-              } else {
-                final content = await file.readAsString();
-                await _processChatContent(content);
-              }
-            } on ZipInvalidException catch (ze) {
-              Log.add('Invalid zip on drop: ${ze.message}');
-              _showUnsupportedFileDialog();
-            }
+            await _analyzeFile(file.name, file.readAsBytes);
           }
         },
         onDragEntered: (details) => setState(() => _isDragging = true),

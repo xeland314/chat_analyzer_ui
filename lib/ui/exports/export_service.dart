@@ -7,12 +7,24 @@ import 'package:flutter/rendering.dart';
 import 'package:toon_format/toon_format.dart' as toon;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/log.dart';
 
 class ExportService {
+  /// Browsers have no file system access: hand the file over as a download.
+  static Future<void> _downloadInBrowser(
+    String fileName,
+    Uint8List bytes,
+    String mimeType,
+  ) => FilePicker.saveFile(
+    fileName: fileName,
+    bytes: bytes,
+    mimeType: mimeType,
+  );
+
   static Future<void> exportAndShareWidget(
     GlobalKey repaintBoundaryKey,
     String watermarkText,
@@ -79,20 +91,18 @@ class ExportService {
       final Uint8List watermarkedPngBytes = watermarkedByteData!.buffer
           .asUint8List();
 
-      if (kIsWeb ||
-          Platform.isLinux ||
-          Platform.isWindows ||
-          Platform.isMacOS) {
-        // For desktop and web, save to a user-friendly directory
-        Directory? outputDirectory;
-        if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
-          outputDirectory = await getDownloadsDirectory();
-        } else if (kIsWeb) {
-          // For web, a direct download is usually triggered by the browser
-          // This part might need a different approach for web downloads
-          // For now, we'll just save to temp and let the browser handle it if possible
-          outputDirectory = await getTemporaryDirectory();
-        }
+      if (kIsWeb) {
+        await _downloadInBrowser(
+          '$fileName.png',
+          watermarkedPngBytes,
+          'image/png',
+        );
+        messenger.showSnackBar(
+          SnackBar(content: Text(loc.export_saved_image('$fileName.png'))),
+        );
+      } else if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
+        // On desktop, save to a user-friendly directory
+        final outputDirectory = await getDownloadsDirectory();
 
         if (outputDirectory != null) {
           final filePath = '${outputDirectory.path}/$fileName.png';
@@ -102,19 +112,10 @@ class ExportService {
           messenger.showSnackBar(
             SnackBar(
               content: Text(loc.export_saved_image(filePath)),
-              action:
-                  (Platform.isLinux || Platform.isWindows || Platform.isMacOS)
-                  ? SnackBarAction(
-                      label: loc.open_folder_action,
-                      onPressed: () {
-                        if (outputDirectory != null) {
-                          launchUrl(
-                            Uri.file(outputDirectory.path),
-                          );
-                        }
-                      },
-                    )
-                  : null,
+              action: SnackBarAction(
+                label: loc.open_folder_action,
+                onPressed: () => launchUrl(Uri.file(outputDirectory.path)),
+              ),
             ),
           );
         } else {
@@ -206,11 +207,14 @@ class ExportService {
 
       final bytes = utf8.encode(content);
 
-      // Save to Downloads on desktop, or temp + share on mobile
-      if (kIsWeb ||
-          Platform.isLinux ||
-          Platform.isWindows ||
-          Platform.isMacOS) {
+      // Download on web, save to Downloads on desktop, or temp + share on mobile
+      if (kIsWeb) {
+        final name = '$fileNameWithoutExt.$ext';
+        await _downloadInBrowser(name, bytes, 'application/octet-stream');
+        messenger.showSnackBar(
+          SnackBar(content: Text(loc.export_exported_to(name))),
+        );
+      } else if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
         final outputDirectory = await getDownloadsDirectory();
         final dir = outputDirectory ?? await getTemporaryDirectory();
         final path = '${dir.path}/$fileNameWithoutExt.$ext';

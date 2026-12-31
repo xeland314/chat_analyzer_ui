@@ -1,11 +1,11 @@
 {
-  "name": "chat_analyzer_ui",
-  "short_name": "chat_analyzer_ui",
+  "name": "Chat Analyzer",
+  "short_name": "Chat Analyzer",
   "start_url": "/chat_analyzer_ui/",
   "display": "standalone",
   "background_color": "#0175C2",
   "theme_color": "#0175C2",
-  "description": "Chat Analyzer UI is a Flutter project that provides a user-friendly interface for analyzing chat data.",
+  "description": "Analyze your exported WhatsApp chats in your browser.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
