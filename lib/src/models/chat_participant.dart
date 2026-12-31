@@ -59,17 +59,19 @@ class ChatParticipant {
     if (_messagesByDate != null) return _messagesByDate!;
 
     final groupedMessages = <DateTime, List<ChatMessage>>{};
+    // Creating local dates is slow, and consecutive messages usually share the day.
+    DateTime? day;
+    var sameDay = <ChatMessage>[];
     for (final message in messages) {
-      final date = DateTime(
-        message.dateTime.year,
-        message.dateTime.month,
-        message.dateTime.day,
-      );
-      if (groupedMessages.containsKey(date)) {
-        groupedMessages[date]!.add(message);
-      } else {
-        groupedMessages[date] = [message];
+      final time = message.dateTime;
+      if (day == null ||
+          time.day != day.day ||
+          time.month != day.month ||
+          time.year != day.year) {
+        day = DateTime(time.year, time.month, time.day);
+        sameDay = groupedMessages.putIfAbsent(day, () => []);
       }
+      sameDay.add(message);
     }
     _messagesByDate = groupedMessages;
     return groupedMessages;
@@ -120,12 +122,10 @@ class ChatParticipant {
       .where((m) => !_isMedia(m))
       .toList();
 
-  static final _word = RegExp(r"\p{L}[\p{L}\p{M}'’]*", unicode: true);
-
   /// Total words written, media excluded.
   late final int wordCount = _textMessages.fold(
     0,
-    (sum, m) => sum + _word.allMatches(m.content).length,
+    (sum, m) => sum + MessageAnalyzer.countWords(m.content),
   );
 
   /// How this person writes. Everything is an average or a share, so it does not depend
@@ -179,35 +179,31 @@ class ChatParticipant {
     return analysis;
   }
 
+  static final _blanks = RegExp(r'\s+');
+  static final _notWord = RegExp(r'[^\w\sáéíóúüñ]');
+  static final _startsWithLetter = RegExp(r'^[a-záéíóúüñ]');
+
+  /// The word in [chunk] without punctuation, or null for stopwords and non-words.
+  static String? _cleanWord(String chunk) {
+    final word = chunk.replaceAll(_notWord, '');
+    return _startsWithLetter.hasMatch(word) && !stopwords.contains(word)
+        ? word
+        : null;
+  }
+
   /// Devuelve un mapa con la frecuencia de cada palabra usada por el participante.
   Map<String, int> get wordFrequency {
     if (_wordFrequency != null) return _wordFrequency!;
 
     final frequency = <String, int>{};
-    final wordPattern = RegExp(r'^[a-záéíóúüñ]+', caseSensitive: false);
-
-    for (final message in messages) {
-      final trimmedContent = message.content.trim().toLowerCase();
-      if (mediaOmittedWords.contains(trimmedContent)) {
-        continue; // No contar palabras de mensajes multimedia
-      }
-
-      // Simple tokenization
-      final words = message.content.toLowerCase().split(RegExp(r'\s+'));
-
-      for (String word in words) {
-        // 🚨 Corrección: Limpiar la puntuación de la palabra aquí
-        word = word.replaceAll(RegExp(r'[^\w\sáéíóúüñ]'), '').trim();
-        // La expresión regular '[^\w\sáéíóúüñ]' elimina cualquier cosa que no sea:
-        // una letra (a-z, A-Z, 0-9, _) o un espacio o una tilde/ñ.
-
-        if (word.isEmpty) {
-          continue;
-        }
-
-        if (!stopwords.contains(word) && wordPattern.hasMatch(word)) {
-          frequency[word] = (frequency[word] ?? 0) + 1;
-        }
+    // Each different chunk ("¡Hola,") is cleaned only once; null if it does not count.
+    final cleaned = <String, String?>{};
+    for (final message in _textMessages) {
+      for (final chunk in message.content.toLowerCase().split(_blanks)) {
+        final word = cleaned.containsKey(chunk)
+            ? cleaned[chunk]
+            : cleaned[chunk] = _cleanWord(chunk);
+        if (word != null) frequency[word] = (frequency[word] ?? 0) + 1;
       }
     }
     _wordFrequency = frequency;

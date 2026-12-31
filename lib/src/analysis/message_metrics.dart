@@ -229,6 +229,7 @@ class MessageAnalyzer {
   };
 
   static final _inflected = RegExp(r'^(.{3,})(?:a|as|os)$');
+  static final _word = RegExp(r"\p{L}[\p{L}\p{M}'’]*", unicode: true);
   static final _token = RegExp(
     r"\p{L}[\p{L}\p{M}'’]*|[.,;:!?¡¿\n]",
     unicode: true,
@@ -239,8 +240,6 @@ class MessageAnalyzer {
   static final _elongated = RegExp(r'(\p{L})\1{2,}', unicode: true);
   static final _letters = RegExp(r'\p{L}', unicode: true);
   static const _punctuation = '.,;:!?¡¿\n';
-  static final _blanks = RegExp(r'\s+');
-  static final _onlyLetters = RegExp(r'^\p{L}+$', unicode: true);
   static final _url = RegExp(r'https?://\S+|www\.\S+');
   static final _emojiModifiers = RegExp(
     r'[\u{FE0F}\u{1F3FB}-\u{1F3FF}]',
@@ -256,6 +255,16 @@ class MessageAnalyzer {
     ..._extraEmojis,
   };
   static final Map<String, double> _emoticons = _numeric(emoticon);
+  static final int _longestEmoticon = _emoticons.keys.fold(
+    0,
+    (longest, e) => math.max(longest, e.length),
+  );
+
+  /// First words of the two-word expressions in the lexicon.
+  static final Set<String> _phraseStarts = {
+    for (final w in _words.keys)
+      if (w.contains(' ')) w.substring(0, w.indexOf(' ')),
+  };
 
   static Map<String, double> _numeric(Map<dynamic, num> source) => {
     for (final e in source.entries)
@@ -328,6 +337,93 @@ class MessageAnalyzer {
         (base.isEmpty ? null : _emojis[String.fromCharCode(base.runes.first)]);
   }
 
+  /// Letters of Western languages. Chats rarely need more; see [_isUncommon].
+  static bool _isLatinLetter(int c) => c < 0x80
+      ? (c | 0x20) >= 0x61 && (c | 0x20) <= 0x7A
+      : c == 0xAA ||
+            c == 0xB5 ||
+            c == 0xBA ||
+            (c >= 0xC0 && c <= 0x24F && c != 0xD7 && c != 0xF7);
+
+  /// Characters that may be letters or marks outside [_isLatinLetter]. Emoji, joiners
+  /// and typographic symbols are not.
+  static bool _isUncommon(int c) =>
+      c >= 0x250 &&
+      !(c >= 0x2000 && c <= 0x2070) &&
+      !(c >= 0x2190 && c <= 0x2BFF) &&
+      !(c >= 0xD83C && c <= 0xD83E) &&
+      !(c >= 0xDC00 && c <= 0xDFFF);
+
+  /// Same result as [_token], which is only used for texts with uncommon characters.
+  static List<String> _tokenize(String lower) {
+    final tokens = <String>[];
+    var start = -1;
+    for (var i = 0; i < lower.length; i++) {
+      final c = lower.codeUnitAt(i);
+      if (_isLatinLetter(c)) {
+        if (start < 0) start = i;
+        continue;
+      }
+      if (_isUncommon(c)) {
+        return [for (final m in _token.allMatches(lower)) m[0]!];
+      }
+      if (c == 0x27 && start >= 0) continue; // don't
+      if (start >= 0) tokens.add(lower.substring(start, i));
+      start = -1;
+      switch (c) {
+        case 0x2E || 0x2C || 0x3B || 0x3A || 0x21 || 0x3F || 0xA1 || 0xBF || 0x0A:
+          tokens.add(String.fromCharCode(c));
+      }
+    }
+    if (start >= 0) tokens.add(lower.substring(start));
+    return tokens;
+  }
+
+  /// Number of words in [text].
+  static int countWords(String text) {
+    var words = 0;
+    var inside = false;
+    for (var i = 0; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      if (_isLatinLetter(c)) {
+        if (!inside) words++;
+        inside = true;
+      } else if (_isUncommon(c)) {
+        return _word.allMatches(text).length;
+      } else if (c != 0x27 && c != 0x2019) {
+        inside = false;
+      }
+    }
+    return words;
+  }
+
+  /// Looks up the chunks between blanks that are not plain words, such as ":)".
+  static void _forEachEmoticon(String lower, void Function(double) add) {
+    var start = 0;
+    var symbols = false;
+    for (var i = 0; i <= lower.length; i++) {
+      final c = i < lower.length ? lower.codeUnitAt(i) : 0x20;
+      if (c == 0x20 || (c >= 0x09 && c <= 0x0D) || c == 0xA0 || c == 0x202F) {
+        if (symbols && i - start > 1 && i - start <= _longestEmoticon) {
+          final weight = _emoticons[lower.substring(start, i)];
+          if (weight != null) add(weight);
+        }
+        start = i + 1;
+        symbols = false;
+      } else if (!_isLatinLetter(c)) {
+        symbols = true;
+      }
+    }
+  }
+
+  static bool _hasAsciiLowercase(String text) {
+    for (var i = 0; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      if (c >= 0x61 && c <= 0x7A) return true;
+    }
+    return false;
+  }
+
   /// Cheap test that rules out most messages before running [_elongated].
   static bool _hasTriple(String text) {
     for (var i = 2; i < text.length; i++) {
@@ -357,11 +453,11 @@ class MessageAnalyzer {
     var negationLeft = 0;
     var boost = 1.0;
     var laughs = 0;
-    final tokens = [for (final m in _token.allMatches(lower)) m[0]!];
+    final tokens = _tokenize(lower);
     for (var i = 0; i < tokens.length; i++) {
       final token = tokens[i];
       // Fixed expressions first: "te quiero", "buena onda".
-      final phrase = i + 1 < tokens.length
+      final phrase = i + 1 < tokens.length && _phraseStarts.contains(token)
           ? _words['$token ${tokens[i + 1]}']
           : null;
       if (phrase != null) {
@@ -403,13 +499,10 @@ class MessageAnalyzer {
     for (final emoji in foundEmojis) {
       add(_emojiWeight(emoji) ?? 0);
     }
-    for (final chunk in lower.split(_blanks)) {
-      // Only symbol emoticons such as ":)"; words were already counted.
-      final weight = chunk.length > 1 ? _emoticons[chunk] : null;
-      if (weight != null && !_onlyLetters.hasMatch(chunk)) add(weight);
-    }
+    _forEachEmoticon(lower, add);
 
     final shouting =
+        !_hasAsciiLowercase(text) &&
         text == text.toUpperCase() &&
         text != text.toLowerCase() &&
         _letters.allMatches(text).length >= 4;

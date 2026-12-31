@@ -7,7 +7,8 @@ import '../../l10n/app_localizations.dart';
 class ExportButton extends StatelessWidget {
   final GlobalKey repaintBoundaryKey;
   final String fileName;
-  final Map<String, dynamic>? dataMap;
+  /// Builds the data to export. Slow in long chats: only called when exporting.
+  final Map<String, dynamic> Function()? buildData;
 
   /// Opens the AI summary dialog. The menu entry is hidden when null.
   final VoidCallback? onAiSummary;
@@ -16,7 +17,7 @@ class ExportButton extends StatelessWidget {
     super.key,
     required this.repaintBoundaryKey,
     required this.fileName,
-    this.dataMap,
+    this.buildData,
     this.onAiSummary,
   });
 
@@ -51,8 +52,8 @@ class ExportButton extends StatelessWidget {
         }
 
         // For data formats, require a provided data map.
-        if (dataMap != null) {
-          await ExportService.exportData(dataMap!, value, fileName, context);
+        if (buildData != null) {
+          await ExportService.exportData(buildData!(), value, fileName, context);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(loc.export_no_data_provided)),
