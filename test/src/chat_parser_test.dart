@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:chat_analyzer_ui/src/analysis/chat_parser_rust.dart';
+import 'package:chat_analyzer_ui/src/analysis/chat_parser.dart';
 import 'package:chat_analyzer_ui/src/models/chat_message.dart';
 import 'package:chat_analyzer_ui/src/models/chat_participant.dart';
 
 // Mock básico para simular la lógica de ChatAnalysis
 void main() {
-  late ChatParserFFI parser;
+  late ChatParserOptimized parser;
 
   setUp(() {
     // Inicializar el parser antes de cada prueba
-    parser = ChatParserFFI();
+    parser = ChatParserOptimized();
   });
 
   group('ChatParser - Funcionalidad Básica', () {

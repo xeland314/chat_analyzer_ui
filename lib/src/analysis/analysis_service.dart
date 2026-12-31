@@ -1,5 +1,6 @@
 import '../models/chat_analysis.dart';
 import 'chat_parser.dart';
+import 'chat_scanner.dart';
 
 class AnalysisService {
   final _parser = ChatParserOptimized();
@@ -23,20 +24,8 @@ class AnalysisService {
 
   /// Validates if the provided content is a valid WhatsApp chat.
   /// Returns true if the chat has at least one participant with messages.
-  bool isValidWhatsAppChat(String chatContent) {
-    if (chatContent.trim().isEmpty) {
-      return false;
-    }
-
-    try {
-      final analysis = _parser.parse(chatContent);
-      // Valid if we have at least one participant with at least one message
-      return analysis.participants.isNotEmpty &&
-          analysis.participants.any((p) => p.messages.isNotEmpty);
-    } catch (e) {
-      return false;
-    }
-  }
+  bool isValidWhatsAppChat(String chatContent) =>
+      ChatScanner.hasMessages(chatContent);
 
   /// Clears the analysis cache.
   void clearCache() {

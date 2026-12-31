@@ -15,3 +15,9 @@ import ChatAnalyzer
 #print axioms Messages.valence_mono
 #print axioms Messages.calm_bounds
 #print axioms Messages.absent_le_one
+#print axioms Parser.parse_lossless
+#print axioms Parser.parse_render
+#print axioms Parser.format_is_ambiguous
+#print axioms Parser.parse_split
+#print axioms Parser.splitAuthor_correct
+#print axioms Parser.to24_correct

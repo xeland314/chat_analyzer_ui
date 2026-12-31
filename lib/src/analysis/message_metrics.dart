@@ -238,6 +238,9 @@ class MessageAnalyzer {
   );
   static final _elongated = RegExp(r'(\p{L})\1{2,}', unicode: true);
   static final _letters = RegExp(r'\p{L}', unicode: true);
+  static const _punctuation = '.,;:!?¡¿\n';
+  static final _blanks = RegExp(r'\s+');
+  static final _onlyLetters = RegExp(r'^\p{L}+$', unicode: true);
   static final _url = RegExp(r'https?://\S+|www\.\S+');
   static final _emojiModifiers = RegExp(
     r'[\u{FE0F}\u{1F3FB}-\u{1F3FF}]',
@@ -292,7 +295,14 @@ class MessageAnalyzer {
     return out.toString();
   }
 
-  static double? _wordWeight(String word) {
+  /// Chats repeat words a lot: each one is looked up once.
+  final _weights = <String, double?>{};
+
+  double? _wordWeight(String word) => _weights.containsKey(word)
+      ? _weights[word]
+      : _weights[word] = _findWeight(word);
+
+  static double? _findWeight(String word) {
     double? look(String w) {
       final exact = _words[w] ?? _folded[_fold(w)];
       if (exact != null) return exact;
@@ -318,8 +328,21 @@ class MessageAnalyzer {
         (base.isEmpty ? null : _emojis[String.fromCharCode(base.runes.first)]);
   }
 
+  /// Cheap test that rules out most messages before running [_elongated].
+  static bool _hasTriple(String text) {
+    for (var i = 2; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      if (c == text.codeUnitAt(i - 1) && c == text.codeUnitAt(i - 2)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   MessageMetrics analyze(String message) {
-    final text = message.replaceAll(_url, ' ');
+    final text = message.contains('http') || message.contains('www.')
+        ? message.replaceAll(_url, ' ')
+        : message;
     final lower = text.toLowerCase().replaceAll('’', "'");
 
     // What comes before a "but" is halved.
@@ -350,10 +373,10 @@ class MessageAnalyzer {
         negationLeft = 0;
         boost = 1;
         i++;
-      } else if (!_letters.hasMatch(token)) {
+      } else if (_punctuation.contains(token)) {
         negationLeft = 0; // punctuation closes the clause
         boost = 1;
-      } else if (_laugh.hasMatch(token)) {
+      } else if ('ajhlx'.contains(token[0]) && _laugh.hasMatch(token)) {
         laughs++;
         add(2.5);
       } else if (_negators.contains(token)) {
@@ -380,19 +403,16 @@ class MessageAnalyzer {
     for (final emoji in foundEmojis) {
       add(_emojiWeight(emoji) ?? 0);
     }
-    for (final chunk in lower.split(RegExp(r'\s+'))) {
+    for (final chunk in lower.split(_blanks)) {
       // Only symbol emoticons such as ":)"; words were already counted.
-      if (chunk.length > 1 &&
-          !RegExp(r'^\p{L}+$', unicode: true).hasMatch(chunk)) {
-        add(_emoticons[chunk] ?? 0);
-      }
+      final weight = chunk.length > 1 ? _emoticons[chunk] : null;
+      if (weight != null && !_onlyLetters.hasMatch(chunk)) add(weight);
     }
 
-    final letters = _letters.allMatches(text).length;
     final shouting =
-        letters >= 4 &&
         text == text.toUpperCase() &&
-        text != text.toLowerCase();
+        text != text.toLowerCase() &&
+        _letters.allMatches(text).length >= 4;
 
     return MessageMetrics(
       valence: valenceOf(p, n),
@@ -401,7 +421,7 @@ class MessageAnalyzer {
         for (var i = math.min(5, '!'.allMatches(text).length); i > 0; i--) 0.2,
         for (var i = math.min(5, foundEmojis.length); i > 0; i--) 0.15,
         if (shouting) 0.5,
-        if (_elongated.hasMatch(lower)) 0.4,
+        if (_hasTriple(lower) && _elongated.hasMatch(lower)) 0.4,
         if (laughs > 0) 0.3,
       ]),
       hasSignal: signal,

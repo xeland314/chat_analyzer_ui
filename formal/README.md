@@ -17,12 +17,15 @@ lake env lean ChatAnalyzer/Audit.lean  # axiomas usados; no debe aparecer sorryA
 | `Conversations` | La segmentación no pierde mensajes; un umbral por percentil es circular; la mediana resiste valores extremos | `interaction_analyzer.dart` |
 | `Order` | Con solo el minuto no se puede recuperar el orden; con la posición en el archivo, sí | `ChatMessage.index` |
 | `Messages` | Cotas de valencia, mezcla, intensidad y vocabulario | `message_metrics.dart` |
+| `Parser` | No se pierde ninguna línea; se recuperan los mensajes originales si ninguna continuación imita una cabecera, y sin esa condición es imposible; el archivo se puede leer por partes | `chat_scanner.dart` |
 
 ## Qué no demuestra
 
 - Que el código Dart sea idéntico a estas definiciones: se escribió siguiéndolas y
-  `test/src/verified_properties_test.dart` comprueba las mismas propiedades con datos
-  aleatorios.
+  `verified_properties_test.dart` y `chat_scanner_test.dart` comprueban las mismas
+  propiedades con datos aleatorios.
 - Que el sentimiento detectado sea el que quiso expresar la persona. Las fórmulas están
   acotadas y son coherentes, pero dependen de un diccionario y no entienden la ironía.
+- Que una fecha como 1/5 sea 1 de mayo o 5 de enero cuando nada en el archivo lo
+  aclara: se supone día/mes.
 - Dónde termina una conversación: el umbral es una estimación.
