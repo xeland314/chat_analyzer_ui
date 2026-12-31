@@ -18,10 +18,8 @@ mkdir -p "$APPDIR/usr/share/icons/hicolor"
 
 # 2️⃣ Copiar archivos y librerías
 cp -r "$BUILD_DIR/"* "$APPDIR/usr/bin/"
-LIBSTDCXX_PATH="/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
-if [ -f "$LIBSTDCXX_PATH" ]; then
-  cp "$LIBSTDCXX_PATH" "$APPDIR/usr/lib/"
-fi
+# No se incluye libstdc++: la del equipo que compila exige una glibc más nueva que
+# la propia app, y el AppImage dejaría de abrirse en distribuciones anteriores.
 
 # 3️⃣ Iconos (mismo proceso que antes)
 find "$ICONS_DIR" -type d -name '*x*' | while read SIZE_DIR; do

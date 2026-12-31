@@ -29,7 +29,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: xeland314 <xeland314@users.noreply.github.com>
 Homepage: https://github.com/xeland314/chat_analyzer_ui
-Depends: libgtk-3-0, libblkid1, liblzma5, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-backend
+Depends: libgtk-3-0, libegl1, libgles2, libblkid1, liblzma5, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-backend
 Recommends: zenity
 Description: Analizador de chats exportados de WhatsApp
  Muestra estadísticas de participación, horarios, sentimiento y emojis.
