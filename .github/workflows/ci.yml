@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Tests and analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart analyze lib test
+      - name: flutter test
+        if: ${{ !cancelled() }}
+        run: flutter test
+
+  proofs:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: formal
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@v7
+      # Installs the version in formal/lean-toolchain. A proof left as `sorry` is only a
+      # warning in Lean: --wfail turns it into an error.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+          build-args: --wfail
+      - name: Only the standard axioms are used
+        run: |
+          lake env lean ChatAnalyzer/Audit.lean | tee axioms.txt
+          test -s axioms.txt
+          # Any axiom other than these three fails.
+          ! sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' axioms.txt \
+            | tr -d ' ' | tr ',' '\n' \
+            | grep -vxE 'propext|Classical\.choice|Quot\.sound'

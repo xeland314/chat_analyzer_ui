@@ -1,5 +1,7 @@
 # Chat Analyzer UI
 
+[![CI](https://github.com/xeland314/chat_analyzer_ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xeland314/chat_analyzer_ui/actions/workflows/ci.yml)
+
 A cross-platform Flutter application to import, parse, and analyze chat logs (like those from WhatsApp), providing detailed statistics and visualizations about participants' interactions, sentiments, and communication patterns.
 
 ## Key Features
