@@ -64,15 +64,17 @@ Earlier versions included a chat parser in Rust, called through FFI. It was remo
 
 - **The app did not use it.** Only the benchmarks loaded it, yet its libraries added 6.6 MB to every APK.
 - **It gave wrong results.** It shifted message times by the time zone and lost the order of messages sent within the same minute.
-- **An optimized version was not worth it.** A prototype with the same algorithm as the Dart parser and binary data instead of JSON was measured before deciding, on a desktop computer with 100,000 generated messages:
+- **An optimized version was not worth it.** A partial prototype that read the chat and calculated the sentiment took 0.36 s, against 0.94 s for the Dart code of that moment, with 100,000 generated messages. Only 33 ms were spent in Rust: the rest went into copying the text and creating the Dart objects, which is needed either way. Those messages and steps are not the ones in the table below, so the figures cannot be compared with it.
 
-| Version | Read and analyze |
-| --- | --- |
-| Previous Dart parser | 6.5 s |
-| Current Dart parser | 0.94 s |
-| Optimized Rust prototype | 0.36 s |
+Full analysis of 100,000 generated messages (reading, sentiment and all the statistics), compiled to native code on a desktop computer (i7-13620H), median of 3 runs:
 
-Only 33 ms of those 0.36 s were spent in Rust. The rest went into copying the text and creating the Dart objects, which is needed either way. A chat of 10,000 messages takes about 0.09 s in Dart, so the difference would hardly be noticed. In exchange, Rust would need a second implementation to keep in sync, a build for each platform, and it would not help the web version.
+| Version | Varied vocabulary | Few repeated texts, many emojis |
+| --- | --- | --- |
+| Previous Dart parser | 4.2 s | 5.7 s |
+| Rust parser, as it was released | 3.5 s | 4.8 s |
+| Current Dart parser | 1.8 s | 1.9 s |
+
+Most of the time was not in the parser but in the emoji expression, which now runs only on the stretches of text that may contain emojis. Rust would also need a second implementation to keep in sync and a build for each platform, and it would not help the web version.
 
 It may be worth revisiting if the analysis becomes much heavier. The old code is in the git history, before the commit that removed `extern_libs/rust`.
 

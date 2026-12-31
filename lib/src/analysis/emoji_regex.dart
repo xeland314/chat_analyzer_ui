@@ -6,18 +6,29 @@ class EmojiRegex {
     unicode: true,
   );
 
-  /// Every emoji has a character from U+2000 on, except © and ®. Checking that first
-  /// avoids running the huge expression on most messages.
-  static bool _mayContainEmoji(String text) {
-    for (var i = 0; i < text.length; i++) {
-      final c = text.codeUnitAt(i);
-      if (c >= 0x2000 || c == 0xA9 || c == 0xAE) return true;
-    }
-    return false;
-  }
+  /// Emojis only use these characters, plus a leading digit, # or * (keycaps).
+  static bool _isEmojiPart(int c) => c >= 0x2000 || c == 0xA9 || c == 0xAE;
+  static bool _isKeycapStart(int c) =>
+      (c >= 0x30 && c <= 0x39) || c == 0x23 || c == 0x2A;
+  static final _runs = <String, List<String>>{};
 
+  static List<String> _match(String run) => [
+    for (final m in emoji.allMatches(run)) m[0]!,
+  ];
+
+  /// Runs the huge expression only on the stretches that may be emojis, once each.
   static List<String> extract(String text) {
-    if (!_mayContainEmoji(text)) return const [];
-    return emoji.allMatches(text).map((m) => m.group(0)!).toList();
+    List<String>? found;
+    for (var i = 0; i < text.length; i++) {
+      if (!_isEmojiPart(text.codeUnitAt(i))) continue;
+      final start = i > 0 && _isKeycapStart(text.codeUnitAt(i - 1)) ? i - 1 : i;
+      while (i < text.length && _isEmojiPart(text.codeUnitAt(i))) {
+        i++;
+      }
+      final run = text.substring(start, i);
+      final emojis = run.length > 16 ? _match(run) : _runs[run] ??= _match(run);
+      if (emojis.isNotEmpty) (found ??= []).addAll(emojis);
+    }
+    return found ?? const [];
   }
 }
